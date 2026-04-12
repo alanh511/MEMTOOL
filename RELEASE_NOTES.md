@@ -1,6 +1,6 @@
-# MEMTOOL v0.1.0-rc1
+# MEMTOOL v0.1.0
 
-This release candidate captures the v0.1 local-first exact-search foundation.
+This release captures the v0.1 local-first exact-search foundation.
 
 ## Included
 

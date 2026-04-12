@@ -1,0 +1,60 @@
+# MEMTOOL Roadmap
+
+This file freezes the intended meaning of `v0.1.0` and gives future branches a narrow planning baseline.
+
+## v0.1.0 Includes
+
+- local SQLite state as the system of record
+- trigger-backed FTS5 exact search
+- stable user-scoped app state paths
+- deterministic chunking
+- truthful operator commands:
+  - `init`
+  - `ingest`
+  - `status`
+  - `search`
+  - `inspect`
+  - `doctor`
+  - `verify`
+  - `repair`
+  - `reindex`
+  - `reset`
+- supported input types:
+  - `.txt`
+  - `.md`
+  - `.json`
+  - `.csv`
+- Windows-aware text decoding with `utf-8-sig`, `utf-8`, then `cp1252`
+
+## Intentionally Excluded From v0.1.0
+
+- PDF support
+- embeddings
+- semantic search
+- UI or web surfaces
+- tagging systems
+- cloud behavior
+- background daemons
+- multi-user or service mode
+
+## v0.2.0 Candidate Directions
+
+These are candidate branches, not promises:
+
+- search ranking and snippet tuning
+- import limits and large-folder behavior
+- PDF feasibility investigation as an experiment branch
+- better operator reporting polish based on real manual validation
+
+## Branching Guidance
+
+Recommended pattern:
+
+1. tag a known-good checkpoint
+2. open one bounded branch
+3. run tests and operator smoke checks
+4. merge or retag only after the branch earns trust
+
+## Known-Good Validation Path
+
+Use [scripts/operator_smoke.ps1](/C:/Users/alanh/MEMTOOL/scripts/operator_smoke.ps1) for a quick local sanity pass on future branches.

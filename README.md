@@ -344,6 +344,8 @@ If `verify` reports a mismatch:
 2. `memtool verify`
 3. `memtool reset --yes` only if repair guidance says the stored links are no longer trustworthy
 
+For a repeatable local sanity pass on future branches, run [scripts/operator_smoke.ps1](/C:/Users/alanh/MEMTOOL/scripts/operator_smoke.ps1) against a test folder.
+
 ## One-file proof
 
 This proof should always pass before adding new features:
@@ -376,6 +378,14 @@ Release-candidate sanity check:
 python -m pytest
 python -m memtool --help
 ```
+
+Operator smoke check:
+
+```powershell
+.\scripts\operator_smoke.ps1 -TargetFolder C:\tmp\memtest -SearchQuery banana
+```
+
+Planning notes for post-`v0.1.0` work live in [ROADMAP.md](/C:/Users/alanh/MEMTOOL/ROADMAP.md).
 
 ## Roadmap
 
