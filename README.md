@@ -86,7 +86,7 @@ These rules are part of the v0.1 foundation and are not optional behavior.
 - `.json`
 - `.csv`
 
-Text decoding for text-based inputs tries `utf-8`, `utf-8-sig`, then `cp1252`.
+Text decoding for text-based inputs tries `utf-8-sig`, `utf-8`, then `cp1252`.
 
 Format behavior:
 

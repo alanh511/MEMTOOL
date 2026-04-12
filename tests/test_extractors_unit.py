@@ -5,6 +5,35 @@ from pathlib import Path
 from memtool.extractors.csv_extractor import extract_csv_file
 from memtool.extractors.json_extractor import extract_json_file
 from memtool.extractors.md_extractor import extract_markdown_file
+from memtool.extractors.txt_extractor import decode_text_file
+
+
+def test_decode_text_file_strips_utf8_bom(tmp_path: Path) -> None:
+    path = tmp_path / "bom.txt"
+    path.write_bytes("banana rocket".encode("utf-8-sig"))
+
+    assert decode_text_file(path) == "banana rocket"
+
+
+def test_extract_markdown_file_strips_utf8_bom(tmp_path: Path) -> None:
+    path = tmp_path / "bom.md"
+    path.write_bytes("# Heading\nbanana".encode("utf-8-sig"))
+
+    assert extract_markdown_file(path).startswith("# Heading")
+
+
+def test_extract_json_file_strips_utf8_bom(tmp_path: Path) -> None:
+    path = tmp_path / "bom.json"
+    path.write_bytes('{"title": "banana"}'.encode("utf-8-sig"))
+
+    assert extract_json_file(path) == "title: banana"
+
+
+def test_extract_csv_file_strips_utf8_bom(tmp_path: Path) -> None:
+    path = tmp_path / "bom.csv"
+    path.write_bytes("name,keyword\none,banana\n".encode("utf-8-sig"))
+
+    assert "columns: name | keyword" in extract_csv_file(path)
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "formats"
 
