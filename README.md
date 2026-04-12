@@ -154,15 +154,28 @@ source .venv/bin/activate
 pip install -e .
 ```
 
+Optional developer install:
+
+```bash
+pip install -e ".[dev]"
+```
+
+Run the CLI either way:
+
+```bash
+memtool --help
+python -m memtool --help
+```
+
 ## Quickstart
 
-### 1. Initialize memtool
+### 1. Initialize memtool state
 
 ```bash
 memtool init
 ```
 
-### 2. Create a test file
+### 2. Create a test folder and file
 
 Create `C:\tmp\memtest\test.txt` with this content:
 
@@ -188,11 +201,18 @@ memtool status
 memtool search banana
 ```
 
+### 6. Verify the index state
+
+```bash
+memtool verify
+```
+
 Expected result:
 
 - 1 indexed document
 - at least 1 chunk
 - 1 visible search hit with snippet
+- `memtool verify` reports healthy integrity
 
 You can also ingest these file types in the same folder:
 
@@ -219,6 +239,7 @@ memtool ingest C:\path\to\folder
 ```
 
 Supported v0.1 input types: `.txt`, `.md`, `.json`, `.csv`
+Per-file ingest output includes detected format, chunk count, rendered character count, chunking settings, and warnings for unusually large rendered content, followed by a run summary.
 
 `status`
 
@@ -237,10 +258,13 @@ Run exact search.
 
 ```bash
 memtool search banana
+memtool search "banana rocket"
+memtool search "\"rocket zebra\""
 ```
 
-Shows matching paths, chunk numbers, snippets, and a final hit summary.
-For empty results it reports `Results: 0 hits.`
+Shows the original query, how memtool interpreted it, why each result matched, match snippets, and a final hit summary.
+Unquoted words are treated as required terms. Quoted text is treated as a required phrase when the quotes are balanced.
+For empty results it reports `Results: 0 hits.`, gives a short next-step hint, and still exits cleanly.
 
 `inspect`
 
@@ -251,7 +275,7 @@ memtool inspect C:\path\to\file.txt
 memtool inspect C:\path\to\folder
 ```
 
-Shows stored path, status, hash, indexed time, chunk previews, searchable state, and a final document summary.
+Shows stored path, detected format, render mode, hash, indexed time, rendered character count, chunking settings, chunk previews with char ranges, preview limits, searchable state, and a final `documents=...` summary.
 
 `doctor`
 
@@ -261,7 +285,27 @@ Show resolved local state wiring and schema health.
 memtool doctor
 ```
 
-Shows resolved state paths, initialization status, FTS trigger presence, counts, and a final summary line.
+Shows resolved state paths, db/log existence, initialization status, FTS trigger health, chunking settings, preview limits, large-content warning threshold, supported formats, counts, last ingest summary, and a final summary line.
+
+`verify`
+
+Run an index-integrity check across documents, chunks, and FTS rows.
+
+```bash
+memtool verify
+```
+
+Shows whether documents, chunks, and FTS rows are consistent, reports mismatches clearly, gives short operator guidance, and exits non-zero when corrective action is still needed.
+
+`repair`
+
+Repair restorable index mismatches and rebuild derived FTS state.
+
+```bash
+memtool repair
+```
+
+Use this after `memtool verify` reports a mismatch. `repair` restores required FTS triggers from the schema when needed, rebuilds `chunk_fts` from stored `chunks`, shows a before/after integrity report, and exits non-zero if a full reset is still required.
 
 `reindex`
 
@@ -283,6 +327,22 @@ memtool reset --yes
 ```
 
 If memtool has not been initialized yet, it tells you to run `memtool init`.
+
+## Recommended Operator Flow
+
+For the boring, trustworthy path:
+
+1. `memtool init`
+2. `memtool ingest <folder>`
+3. `memtool status`
+4. `memtool search <query>`
+5. `memtool verify`
+
+If `verify` reports a mismatch:
+
+1. `memtool repair`
+2. `memtool verify`
+3. `memtool reset --yes` only if repair guidance says the stored links are no longer trustworthy
 
 ## One-file proof
 
@@ -308,6 +368,13 @@ Run tests:
 
 ```bash
 pytest
+```
+
+Release-candidate sanity check:
+
+```bash
+python -m pytest
+python -m memtool --help
 ```
 
 ## Roadmap
