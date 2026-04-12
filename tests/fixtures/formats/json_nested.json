@@ -1,0 +1,15 @@
+{
+  "book": {
+    "name": "Banana Guide",
+    "published": true,
+    "summary": null
+  },
+  "chapters": [
+    {
+      "name": "Rocket Intro"
+    },
+    {
+      "name": "Zebra Notes"
+    }
+  ]
+}

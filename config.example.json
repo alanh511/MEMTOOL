@@ -4,7 +4,7 @@
   "log_dir": "logs",
   "chunk_size_chars": 800,
   "chunk_overlap_chars": 120,
-  "supported_extensions": [".txt"],
+  "supported_extensions": [".txt", ".md", ".json", ".csv"],
   "embedding_enabled": false,
   "embedding_model_name": ""
 }

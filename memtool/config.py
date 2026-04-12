@@ -10,6 +10,6 @@ class AppConfig:
     log_dir_name: str = "logs"
     chunk_size_chars: int = 800
     chunk_overlap_chars: int = 120
-    supported_extensions: tuple[str, ...] = (".txt",)
+    supported_extensions: tuple[str, ...] = (".txt", ".md", ".json", ".csv")
     embedding_enabled: bool = False
     embedding_model_name: str = ""

@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 
 from memtool.chunker import chunk_text
-from memtool.extractors import extract_text_file
+from memtool.extractors import extract_text_content
 from memtool.hasher import hash_file
 from memtool.normalizer import normalize_text
 from memtool.paths import normalize_document_path
@@ -30,7 +30,7 @@ def index_file(
     if existing and existing["file_hash"] == file_hash and not force:
         return "skipped"
 
-    raw_text = extract_text_file(resolved_path)
+    raw_text = extract_text_content(resolved_path)
     normalized = normalize_text(raw_text)
     chunks = chunk_text(normalized, chunk_size, overlap)
 
