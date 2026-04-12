@@ -239,7 +239,12 @@ memtool ingest C:\path\to\folder
 ```
 
 Supported v0.1 input types: `.txt`, `.md`, `.json`, `.csv`
-Per-file ingest output includes detected format, chunk count, rendered character count, chunking settings, and warnings for unusually large rendered content, followed by a run summary.
+Per-file ingest output includes detected format, chunk count, rendered character count, chunking settings, explicit file/render limits, and warnings for unusually large rendered content.
+Files can be:
+- indexed normally
+- indexed with truncated rendered content when the render cap is reached
+- skipped because they are unchanged
+- rejected when file size exceeds the configured limit
 
 `status`
 
@@ -276,6 +281,7 @@ memtool inspect C:\path\to\folder
 ```
 
 Shows stored path, detected format, render mode, hash, indexed time, rendered character count, chunking settings, chunk previews with char ranges, preview limits, searchable state, and a final `documents=...` summary.
+If a file was partially rendered or rejected by limits, `inspect` shows that in `Status` and `Status Note`.
 
 `doctor`
 
@@ -286,6 +292,7 @@ memtool doctor
 ```
 
 Shows resolved state paths, db/log existence, initialization status, FTS trigger health, chunking settings, preview limits, large-content warning threshold, supported formats, counts, last ingest summary, and a final summary line.
+The doctor report also shows the active file-size and rendered-character ingest limits.
 
 `verify`
 

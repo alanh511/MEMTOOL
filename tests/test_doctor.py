@@ -24,6 +24,7 @@ def test_doctor_reports_paths_and_uninitialized_state(memtool_env: Path) -> None
     assert "Trigger Health: degraded" in result.stdout
     assert "Chunking:     size=800 overlap=120" in result.stdout
     assert "Chunk Warn:   rendered >= 3200 char(s)" in result.stdout
+    assert "Limits:       file_size<=1000000 bytes rendered<=100000 chars" in result.stdout
     assert "Preview:      first 5 chunk(s), 80 char(s) each" in result.stdout
     assert "Formats:      .txt, .md, .json, .csv" in result.stdout
     assert "Documents:    0" in result.stdout
@@ -49,6 +50,7 @@ def test_doctor_reports_initialized_schema_and_counts(memtool_env: Path, tmp_pat
     assert "Trigger chunks_au: yes" in result.stdout
     assert "Trigger Health: healthy" in result.stdout
     assert "Chunk Warn:   rendered >= 3200 char(s)" in result.stdout
+    assert "Limits:       file_size<=1000000 bytes rendered<=100000 chars" in result.stdout
     assert "Preview:      first 5 chunk(s), 80 char(s) each" in result.stdout
     assert "Documents:    1" in result.stdout
     assert "Chunks:       1" in result.stdout

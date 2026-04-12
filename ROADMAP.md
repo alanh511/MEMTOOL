@@ -42,7 +42,7 @@ This file freezes the intended meaning of `v0.1.0` and gives future branches a n
 These are candidate branches, not promises:
 
 - search ranking and snippet tuning
-- import limits and large-folder behavior
+- import limits and large-folder behavior beyond the current v0.1 safety caps
 - PDF feasibility investigation as an experiment branch
 - better operator reporting polish based on real manual validation
 

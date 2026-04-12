@@ -61,6 +61,8 @@ def get_doctor_report() -> dict[str, object]:
         "chunk_size_chars": config.chunk_size_chars,
         "chunk_overlap_chars": config.chunk_overlap_chars,
         "large_content_threshold_chars": config.chunk_size_chars * 4,
+        "max_file_size_bytes": config.max_file_size_bytes,
+        "max_rendered_chars": config.max_rendered_chars,
         "preview_limit_chunks": 5,
         "preview_char_limit": 80,
         "counts": counts,

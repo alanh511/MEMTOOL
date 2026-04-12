@@ -29,6 +29,8 @@ def reindex_path(
             path=file_path,
             chunk_size=config.chunk_size_chars,
             overlap=config.chunk_overlap_chars,
+            max_file_size_bytes=config.max_file_size_bytes,
+            max_rendered_chars=config.max_rendered_chars,
             force=True,
         )
         results.append((file_path, result))

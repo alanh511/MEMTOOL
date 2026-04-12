@@ -6,6 +6,11 @@ import sqlite3
 from typer.testing import CliRunner
 
 from memtool.cli import app
+from memtool.config import AppConfig
+import memtool.commands.ingest_cmd as ingest_cmd
+import memtool.commands.reindex_cmd as reindex_cmd
+import memtool.doctor as doctor_mod
+import memtool.inspect as inspect_mod
 from memtool.db import connect
 from memtool.paths import get_db_path
 
@@ -28,6 +33,7 @@ def test_ingest_txt_indexes_and_skips_unchanged_file(memtool_env: Path, tmp_path
     assert "Chunks:     1" in first_result.stdout
     assert "Rendered:   19 char(s)" in first_result.stdout
     assert "Chunking:   size=800 overlap=120" in first_result.stdout
+    assert "Limits:     file_size<=1000000 bytes rendered<=100000 chars" in first_result.stdout
     assert "Warnings:   0 large file(s)" in first_result.stdout
     assert "Summary: 1 file(s), 1 indexed, 0 updated, 0 skipped, 0 failed." in first_result.stdout
 
@@ -130,3 +136,78 @@ def test_changed_file_remains_searchable_under_normalized_identity(
     assert "[kiwi]" in kiwi_result.stdout
     assert banana_result.exit_code == 0
     assert "Results: 0 hits." in banana_result.stdout
+
+
+def test_ingest_rejects_file_that_exceeds_size_limit(
+    memtool_env: Path,
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    file_path = source_dir / "too-big.txt"
+    file_path.write_text("banana rocket zebra", encoding="utf-8")
+
+    limited_config = lambda: AppConfig(max_file_size_bytes=10, max_rendered_chars=100000)
+    monkeypatch.setattr(ingest_cmd, "AppConfig", limited_config)
+    monkeypatch.setattr(reindex_cmd, "AppConfig", limited_config)
+    monkeypatch.setattr(doctor_mod, "AppConfig", limited_config)
+    monkeypatch.setattr(inspect_mod, "AppConfig", limited_config)
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+
+    result = runner.invoke(app, ["ingest", str(source_dir)])
+
+    assert result.exit_code == 0
+    assert "REJECTED" in result.stdout
+    assert "exceeds limit 10 bytes" in result.stdout
+    assert "Skipped:    1" in result.stdout
+
+    inspect_result = runner.invoke(app, ["inspect", str(file_path)])
+    assert inspect_result.exit_code == 0
+    assert "Status:       rejected" in inspect_result.stdout
+    assert "Status Note:  file size 19 bytes exceeds limit 10 bytes" in inspect_result.stdout
+    assert "Searchable:   no" in inspect_result.stdout
+
+    search_result = runner.invoke(app, ["search", "banana"])
+    assert search_result.exit_code == 0
+    assert "Results: 0 hits." in search_result.stdout
+
+
+def test_ingest_reports_partial_render_when_render_limit_applies(
+    memtool_env: Path,
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    file_path = source_dir / "partial.txt"
+    file_path.write_text("banana rocket zebra", encoding="utf-8")
+
+    limited_config = lambda: AppConfig(max_file_size_bytes=1000000, max_rendered_chars=6)
+    monkeypatch.setattr(ingest_cmd, "AppConfig", limited_config)
+    monkeypatch.setattr(reindex_cmd, "AppConfig", limited_config)
+    monkeypatch.setattr(doctor_mod, "AppConfig", limited_config)
+    monkeypatch.setattr(inspect_mod, "AppConfig", limited_config)
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+
+    result = runner.invoke(app, ["ingest", str(source_dir)])
+
+    assert result.exit_code == 0
+    assert "INDEXED" in result.stdout
+    assert "chars=6" in result.stdout
+    assert "limit=rendered content truncated at 6 chars from 19" in result.stdout
+    assert "Rendered:   6 char(s)" in result.stdout
+
+    inspect_result = runner.invoke(app, ["inspect", str(file_path)])
+    assert inspect_result.exit_code == 0
+    assert "Status:       indexed_partial" in inspect_result.stdout
+    assert "Status Note:  rendered content truncated at 6 chars from 19" in inspect_result.stdout
+    assert "Rendered:     6 char(s)" in inspect_result.stdout
+
+    doctor_result = runner.invoke(app, ["doctor"])
+    assert doctor_result.exit_code == 0
+    assert "Limits:       file_size<=1000000 bytes rendered<=6 chars" in doctor_result.stdout

@@ -58,11 +58,16 @@ class IndexingResult:
     path: str
     normalized_path: str
     format_name: str
+    status: str
     rendered_chars: int
+    original_rendered_chars: int
     chunk_count: int
     chunk_size: int
     chunk_overlap: int
     large_content: bool
+    limit_applied: bool
+    limit_reason: str
+    file_size_bytes: int
 
 
 @dataclass(slots=True)
@@ -72,7 +77,9 @@ class DocumentInspection:
     format_name: str
     render_mode: str
     status: str
+    status_detail: str
     file_hash: str
+    file_size_bytes: int
     indexed_time: str | None
     rendered_chars: int
     chunk_count: int

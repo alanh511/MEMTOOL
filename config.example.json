@@ -4,6 +4,8 @@
   "log_dir": "logs",
   "chunk_size_chars": 800,
   "chunk_overlap_chars": 120,
+  "max_file_size_bytes": 1000000,
+  "max_rendered_chars": 100000,
   "supported_extensions": [".txt", ".md", ".json", ".csv"],
   "embedding_enabled": false,
   "embedding_model_name": ""

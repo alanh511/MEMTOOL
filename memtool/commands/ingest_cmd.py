@@ -50,9 +50,13 @@ def ingest_command(
                 path=file_path,
                 chunk_size=config.chunk_size_chars,
                 overlap=config.chunk_overlap_chars,
+                max_file_size_bytes=config.max_file_size_bytes,
+                max_rendered_chars=config.max_rendered_chars,
             )
             total_chunks += result.chunk_count
             total_rendered_chars += result.rendered_chars
+            limit_note = f", limit={result.limit_reason}" if result.limit_applied else ""
+            warning_note = ", warning=large rendered content" if result.large_content else ""
             if result.action == "indexed":
                 indexed += 1
                 if result.large_content:
@@ -61,7 +65,7 @@ def ingest_command(
                     f"INDEXED  {file_path} "
                     f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{', warning=large rendered content' if result.large_content else ''})"
+                    f"{warning_note}{limit_note})"
                 )
             elif result.action == "updated":
                 updated += 1
@@ -71,7 +75,13 @@ def ingest_command(
                     f"UPDATED  {file_path} "
                     f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{', warning=large rendered content' if result.large_content else ''})"
+                    f"{warning_note}{limit_note})"
+                )
+            elif result.action == "rejected":
+                skipped += 1
+                typer.echo(
+                    f"REJECTED {file_path} "
+                    f"(format={result.format_name}, size={result.file_size_bytes} bytes, limit={result.limit_reason})"
                 )
             else:
                 skipped += 1
@@ -81,7 +91,7 @@ def ingest_command(
                     f"SKIPPED  {file_path} "
                     f"(unchanged hash, format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{', warning=large rendered content' if result.large_content else ''})"
+                    f"{warning_note}{limit_note})"
                 )
         except Exception as exc:
             failed += 1
@@ -133,6 +143,7 @@ def ingest_command(
     typer.echo(f"Chunks:     {total_chunks}")
     typer.echo(f"Rendered:   {total_rendered_chars} char(s)")
     typer.echo(f"Chunking:   size={config.chunk_size_chars} overlap={config.chunk_overlap_chars}")
+    typer.echo(f"Limits:     file_size<={config.max_file_size_bytes} bytes rendered<={config.max_rendered_chars} chars")
     typer.echo(f"Warnings:   {large_files} large file(s)")
     typer.echo("")
     typer.echo(

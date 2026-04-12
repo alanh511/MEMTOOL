@@ -35,6 +35,7 @@ def inspect_documents(
         rows = conn.execute(
             """
             SELECT path, filename, status, file_hash, indexed_time
+                   , file_size, error_message
             FROM documents
             WHERE path = ? OR path LIKE ?
             ORDER BY path
@@ -45,6 +46,7 @@ def inspect_documents(
         rows = conn.execute(
             """
             SELECT path, filename, status, file_hash, indexed_time
+                   , file_size, error_message
             FROM documents
             WHERE path = ?
             ORDER BY path
@@ -115,7 +117,9 @@ def inspect_documents(
                 format_name=format_name,
                 render_mode=render_mode,
                 status=row["status"],
+                status_detail=row["error_message"] or "none",
                 file_hash=row["file_hash"],
+                file_size_bytes=row["file_size"] or 0,
                 indexed_time=row["indexed_time"],
                 rendered_chars=rendered_chars,
                 chunk_count=chunk_count,

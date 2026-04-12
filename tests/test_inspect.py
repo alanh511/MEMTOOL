@@ -28,6 +28,7 @@ def test_inspect_file_shows_document_state(memtool_env: Path, tmp_path: Path) ->
     assert "Render Mode:  decoded plain text" in result.stdout
     assert f"Path:         {normalize_document_path(file_path)}" in result.stdout
     assert "Status:       indexed" in result.stdout
+    assert "Status Note:  none" in result.stdout
     assert "Rendered:     19 char(s)" in result.stdout
     assert "Chunks:       1" in result.stdout
     assert "Chunking:     size=800 overlap=120" in result.stdout

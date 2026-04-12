@@ -12,20 +12,52 @@ from memtool.normalizer import normalize_text
 from memtool.paths import normalize_document_path
 
 
+def _upsert_document_record(
+    conn: sqlite3.Connection,
+    *,
+    normalized_path: str,
+    resolved_path: Path,
+    file_hash: str,
+    status: str,
+    error_message: str | None,
+) -> int:
+    cursor = conn.execute(
+        """
+        INSERT INTO documents (
+            path, filename, file_hash, file_size, modified_time, indexed_time, status, error_message
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            normalized_path,
+            resolved_path.name,
+            file_hash,
+            resolved_path.stat().st_size,
+            datetime.fromtimestamp(resolved_path.stat().st_mtime, UTC).isoformat(),
+            datetime.now(UTC).isoformat(),
+            status,
+            error_message,
+        ),
+    )
+    return cursor.lastrowid
+
+
 def index_file(
     conn: sqlite3.Connection,
     path: Path,
     chunk_size: int,
     overlap: int,
+    max_file_size_bytes: int,
+    max_rendered_chars: int,
     force: bool = False,
 ) -> IndexingResult:
     resolved_path = path.expanduser().resolve(strict=True)
     normalized_path = normalize_document_path(resolved_path)
     format_name, _ = get_format_details(resolved_path)
     file_hash = hash_file(resolved_path)
+    file_size_bytes = resolved_path.stat().st_size
 
     existing = conn.execute(
-        "SELECT id, file_hash FROM documents WHERE path = ?",
+        "SELECT id, file_hash, status, error_message FROM documents WHERE path = ?",
         (normalized_path,),
     ).fetchone()
 
@@ -53,15 +85,64 @@ def index_file(
             path=str(resolved_path),
             normalized_path=normalized_path,
             format_name=format_name,
+            status=existing["status"],
             rendered_chars=rendered_chars,
+            original_rendered_chars=rendered_chars,
             chunk_count=chunk_count,
             chunk_size=chunk_size,
             chunk_overlap=overlap,
             large_content=is_large_rendered_content(rendered_chars, chunk_size),
+            limit_applied=bool(existing["error_message"]),
+            limit_reason=existing["error_message"] or "unchanged hash",
+            file_size_bytes=file_size_bytes,
+        )
+
+    if file_size_bytes > max_file_size_bytes:
+        limit_reason = (
+            f"file size {file_size_bytes} bytes exceeds limit {max_file_size_bytes} bytes"
+        )
+        if existing:
+            document_id = existing["id"]
+            conn.execute("DELETE FROM chunks WHERE document_id = ?", (document_id,))
+            conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+        _upsert_document_record(
+            conn,
+            normalized_path=normalized_path,
+            resolved_path=resolved_path,
+            file_hash=file_hash,
+            status="rejected",
+            error_message=limit_reason,
+        )
+        conn.commit()
+        return IndexingResult(
+            action="rejected",
+            path=str(resolved_path),
+            normalized_path=normalized_path,
+            format_name=format_name,
+            status="rejected",
+            rendered_chars=0,
+            original_rendered_chars=0,
+            chunk_count=0,
+            chunk_size=chunk_size,
+            chunk_overlap=overlap,
+            large_content=False,
+            limit_applied=True,
+            limit_reason=limit_reason,
+            file_size_bytes=file_size_bytes,
         )
 
     raw_text = extract_text_content(resolved_path)
     normalized = normalize_text(raw_text)
+    original_rendered_chars = len(normalized)
+    limit_reason = ""
+    status = "indexed"
+    if original_rendered_chars > max_rendered_chars:
+        normalized = normalized[:max_rendered_chars]
+        limit_reason = (
+            f"rendered content truncated at {max_rendered_chars} chars from {original_rendered_chars}"
+        )
+        status = "indexed_partial"
+
     chunks = chunk_text(normalized, chunk_size, overlap)
 
     if existing:
@@ -69,24 +150,14 @@ def index_file(
         conn.execute("DELETE FROM chunks WHERE document_id = ?", (document_id,))
         conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
 
-    cursor = conn.execute(
-        """
-        INSERT INTO documents (
-            path, filename, file_hash, file_size, modified_time, indexed_time, status, error_message
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            normalized_path,
-            resolved_path.name,
-            file_hash,
-            resolved_path.stat().st_size,
-            datetime.fromtimestamp(resolved_path.stat().st_mtime, UTC).isoformat(),
-            datetime.now(UTC).isoformat(),
-            "indexed",
-            None,
-        ),
+    document_id = _upsert_document_record(
+        conn,
+        normalized_path=normalized_path,
+        resolved_path=resolved_path,
+        file_hash=file_hash,
+        status=status,
+        error_message=limit_reason or None,
     )
-    document_id = cursor.lastrowid
 
     for chunk in chunks:
         cur = conn.execute(
@@ -108,9 +179,14 @@ def index_file(
         path=str(resolved_path),
         normalized_path=normalized_path,
         format_name=format_name,
+        status=status,
         rendered_chars=len(normalized),
+        original_rendered_chars=original_rendered_chars,
         chunk_count=len(chunks),
         chunk_size=chunk_size,
         chunk_overlap=overlap,
         large_content=is_large_rendered_content(len(normalized), chunk_size),
+        limit_applied=bool(limit_reason),
+        limit_reason=limit_reason,
+        file_size_bytes=file_size_bytes,
     )

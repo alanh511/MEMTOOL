@@ -45,13 +45,15 @@ def reindex_command(
         total_rendered_chars += result.rendered_chars
         if result.large_content:
             large_files += 1
+        limit_note = f", limit={result.limit_reason}" if result.limit_applied else ""
+        warning_note = ", warning=large rendered content" if result.large_content else ""
         if result.action == "indexed":
             indexed += 1
             typer.echo(
                 f"Indexed:    {file_path} "
                 f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                 f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                f"{', warning=large rendered content' if result.large_content else ''})"
+                f"{warning_note}{limit_note})"
             )
         elif result.action == "reindexed":
             reindexed += 1
@@ -59,7 +61,12 @@ def reindex_command(
                 f"Reindexed:  {file_path} "
                 f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                 f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                f"{', warning=large rendered content' if result.large_content else ''})"
+                f"{warning_note}{limit_note})"
+            )
+        elif result.action == "rejected":
+            typer.echo(
+                f"Rejected:   {file_path} "
+                f"(format={result.format_name}, size={result.file_size_bytes} bytes, limit={result.limit_reason})"
             )
         else:
             updated += 1
@@ -67,7 +74,7 @@ def reindex_command(
                 f"Updated:    {file_path} "
                 f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                 f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                f"{', warning=large rendered content' if result.large_content else ''})"
+                f"{warning_note}{limit_note})"
             )
 
     typer.echo("")
@@ -78,6 +85,7 @@ def reindex_command(
     typer.echo(f"Chunks:     {total_chunks}")
     typer.echo(f"Rendered:   {total_rendered_chars} char(s)")
     typer.echo(f"Chunking:   size={config.chunk_size_chars} overlap={config.chunk_overlap_chars}")
+    typer.echo(f"Limits:     file_size<={config.max_file_size_bytes} bytes rendered<={config.max_rendered_chars} chars")
     typer.echo(f"Warnings:   {large_files} large file(s)")
     typer.echo("")
     typer.echo(

@@ -23,6 +23,7 @@ def doctor_command() -> None:
     typer.echo(f"Trigger Health: {'healthy' if report['trigger_healthy'] else 'degraded'}")
     typer.echo(f"Chunking:     size={report['chunk_size_chars']} overlap={report['chunk_overlap_chars']}")
     typer.echo(f"Chunk Warn:   rendered >= {report['large_content_threshold_chars']} char(s)")
+    typer.echo(f"Limits:       file_size<={report['max_file_size_bytes']} bytes rendered<={report['max_rendered_chars']} chars")
     typer.echo(
         f"Preview:      first {report['preview_limit_chunks']} chunk(s), {report['preview_char_limit']} char(s) each"
     )
