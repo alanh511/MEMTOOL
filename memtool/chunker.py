@@ -3,6 +3,12 @@ from __future__ import annotations
 from memtool.models import Chunk
 
 
+def is_large_rendered_content(rendered_chars: int, chunk_size: int) -> bool:
+    if chunk_size <= 0:
+        return False
+    return rendered_chars >= chunk_size * 4
+
+
 def chunk_text(text: str, chunk_size: int, overlap: int) -> list[Chunk]:
     if not text:
         return []

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from memtool.config import AppConfig
 from memtool.db import is_initialized
 from memtool.paths import get_app_dir, get_db_path, get_log_path
 from memtool.status import get_status
@@ -14,6 +15,7 @@ def get_doctor_report() -> dict[str, object]:
     app_dir = get_app_dir()
     db_path = get_db_path()
     log_path = get_log_path()
+    config = AppConfig()
 
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
@@ -32,8 +34,17 @@ def get_doctor_report() -> dict[str, object]:
             name: (name in trigger_names)
             for name in REQUIRED_FTS_TRIGGERS
         }
+        trigger_healthy = all(trigger_status.values())
 
         counts = get_status(conn) if initialized else {"documents": 0, "chunks": 0, "errors": 0}
+        last_run = conn.execute(
+            """
+            SELECT started_time, finished_time, files_seen, files_indexed, files_updated, files_skipped, files_failed
+            FROM ingest_runs
+            ORDER BY id DESC
+            LIMIT 1
+            """
+        ).fetchone() if initialized else None
     finally:
         conn.close()
 
@@ -41,7 +52,17 @@ def get_doctor_report() -> dict[str, object]:
         "app_dir": str(app_dir),
         "db_path": str(db_path),
         "log_path": str(log_path),
+        "db_exists": db_path.exists(),
+        "log_exists": log_path.exists(),
         "initialized": initialized,
         "fts_triggers": trigger_status,
+        "trigger_healthy": trigger_healthy,
+        "supported_extensions": config.supported_extensions,
+        "chunk_size_chars": config.chunk_size_chars,
+        "chunk_overlap_chars": config.chunk_overlap_chars,
+        "large_content_threshold_chars": config.chunk_size_chars * 4,
+        "preview_limit_chunks": 5,
+        "preview_char_limit": 80,
         "counts": counts,
+        "last_ingest_run": dict(last_run) if last_run else None,
     }

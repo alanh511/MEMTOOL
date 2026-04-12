@@ -3,26 +3,45 @@ from __future__ import annotations
 import re
 import sqlite3
 
-from memtool.models import SearchHit
+from memtool.models import SearchHit, SearchPlan
 
 
 TOKEN_PATTERN = re.compile(r"\w+", flags=re.UNICODE)
+PHRASE_PATTERN = re.compile(r'"([^"\r\n]+)"')
 
 
-def build_safe_query(query: str) -> str:
+def _quote_fts_term(value: str) -> str:
+    return f'"{value.replace("\"", "\"\"")}"'
+
+
+def build_search_plan(query: str) -> SearchPlan:
     stripped = query.strip()
     if not stripped:
         raise ValueError("Search query must not be empty.")
 
-    tokens = TOKEN_PATTERN.findall(stripped)
-    if not tokens:
+    phrases = [phrase.strip() for phrase in PHRASE_PATTERN.findall(stripped) if phrase.strip()]
+    query_without_phrases = PHRASE_PATTERN.sub(" ", stripped)
+    terms = TOKEN_PATTERN.findall(query_without_phrases)
+
+    if not phrases and not terms:
         raise ValueError("Search query must include at least one letter or number.")
 
-    return " AND ".join(f'"{token}"' for token in tokens)
+    safe_parts = [_quote_fts_term(phrase) for phrase in phrases]
+    safe_parts.extend(_quote_fts_term(term) for term in terms)
+    return SearchPlan(
+        raw_query=query,
+        terms=terms,
+        phrases=phrases,
+        safe_query=" AND ".join(safe_parts),
+    )
 
 
-def search_exact(conn: sqlite3.Connection, query: str, limit: int = 10) -> list[SearchHit]:
-    safe_query = build_safe_query(query)
+def search_exact(
+    conn: sqlite3.Connection,
+    query: str,
+    limit: int = 10,
+) -> tuple[SearchPlan, list[SearchHit]]:
+    plan = build_search_plan(query)
 
     try:
         rows = conn.execute(
@@ -34,12 +53,12 @@ def search_exact(conn: sqlite3.Connection, query: str, limit: int = 10) -> list[
             WHERE chunk_fts MATCH ?
             LIMIT ?
             """,
-            (safe_query, limit),
+            (plan.safe_query, limit),
         ).fetchall()
     except sqlite3.OperationalError as exc:
         raise ValueError("Search query could not be parsed safely.") from exc
 
-    return [
+    return plan, [
         SearchHit(
             path=row["path"],
             chunk_index=row["chunk_index"],

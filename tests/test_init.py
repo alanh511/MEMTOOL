@@ -71,7 +71,7 @@ def test_default_app_dir_is_stable_across_working_directories(
     status_result = runner.invoke(app, ["status"])
 
     assert status_result.exit_code == 0
-    assert "Documents: 1" in status_result.stdout
+    assert "Documents:           1" in status_result.stdout
 
 
 def test_invalid_memtool_db_path_fails_clearly(

@@ -20,7 +20,7 @@ def test_status_reports_documents_chunks_and_errors(memtool_env: Path, tmp_path:
 
     assert result.exit_code == 0
     assert "memtool status" in result.stdout
-    assert "Documents: 1" in result.stdout
-    assert "Chunks:    1" in result.stdout
-    assert "Errors:    0" in result.stdout
-    assert "Summary: 1 document(s), 1 chunk(s), 0 error(s)." in result.stdout
+    assert "Documents:           1" in result.stdout
+    assert "Chunks:              1" in result.stdout
+    assert "Errors:              0" in result.stdout
+    assert "Summary: documents=1, chunks=1, errors=0." in result.stdout

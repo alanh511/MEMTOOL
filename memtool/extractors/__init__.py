@@ -8,6 +8,21 @@ from memtool.extractors.md_extractor import extract_markdown_file
 from memtool.extractors.txt_extractor import extract_text_file
 
 
+FORMAT_DETAILS = {
+    ".txt": ("text", "decoded plain text"),
+    ".md": ("markdown", "readable source text"),
+    ".json": ("json", "flattened path/value lines"),
+    ".csv": ("csv", "rendered searchable rows"),
+}
+
+
+def get_format_details(path: Path) -> tuple[str, str]:
+    suffix = path.suffix.lower()
+    if suffix not in FORMAT_DETAILS:
+        raise ValueError(f"Unsupported file type: {path}")
+    return FORMAT_DETAILS[suffix]
+
+
 def extract_text_content(path: Path) -> str:
     suffix = path.suffix.lower()
     if suffix == ".txt":
@@ -27,4 +42,5 @@ __all__ = [
     "extract_markdown_file",
     "extract_text_content",
     "extract_text_file",
+    "get_format_details",
 ]

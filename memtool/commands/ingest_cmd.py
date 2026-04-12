@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -12,7 +13,9 @@ from memtool.indexer import index_file
 from memtool.scanner import scan_files
 
 
-def ingest_command(path: str) -> None:
+def ingest_command(
+    path: Annotated[str, typer.Argument(help="Directory containing supported files to ingest.")]
+) -> None:
     target = Path(path)
     if not target.exists():
         raise typer.BadParameter(f"Path does not exist: {target}")
@@ -36,6 +39,9 @@ def ingest_command(path: str) -> None:
     updated = 0
     skipped = 0
     failed = 0
+    total_chunks = 0
+    total_rendered_chars = 0
+    large_files = 0
 
     for file_path in files:
         try:
@@ -45,15 +51,38 @@ def ingest_command(path: str) -> None:
                 chunk_size=config.chunk_size_chars,
                 overlap=config.chunk_overlap_chars,
             )
-            if result == "indexed":
+            total_chunks += result.chunk_count
+            total_rendered_chars += result.rendered_chars
+            if result.action == "indexed":
                 indexed += 1
-                typer.echo(f"INDEXED  {file_path}")
-            elif result == "updated":
+                if result.large_content:
+                    large_files += 1
+                typer.echo(
+                    f"INDEXED  {file_path} "
+                    f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
+                    f"chunking={result.chunk_size}/{result.chunk_overlap}"
+                    f"{', warning=large rendered content' if result.large_content else ''})"
+                )
+            elif result.action == "updated":
                 updated += 1
-                typer.echo(f"UPDATED  {file_path}")
+                if result.large_content:
+                    large_files += 1
+                typer.echo(
+                    f"UPDATED  {file_path} "
+                    f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
+                    f"chunking={result.chunk_size}/{result.chunk_overlap}"
+                    f"{', warning=large rendered content' if result.large_content else ''})"
+                )
             else:
                 skipped += 1
-                typer.echo(f"SKIPPED  {file_path} (unchanged hash)")
+                if result.large_content:
+                    large_files += 1
+                typer.echo(
+                    f"SKIPPED  {file_path} "
+                    f"(unchanged hash, format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
+                    f"chunking={result.chunk_size}/{result.chunk_overlap}"
+                    f"{', warning=large rendered content' if result.large_content else ''})"
+                )
         except Exception as exc:
             failed += 1
             conn.execute(
@@ -101,3 +130,11 @@ def ingest_command(path: str) -> None:
     typer.echo(f"Updated:    {updated}")
     typer.echo(f"Skipped:    {skipped}")
     typer.echo(f"Failed:     {failed}")
+    typer.echo(f"Chunks:     {total_chunks}")
+    typer.echo(f"Rendered:   {total_rendered_chars} char(s)")
+    typer.echo(f"Chunking:   size={config.chunk_size_chars} overlap={config.chunk_overlap_chars}")
+    typer.echo(f"Warnings:   {large_files} large file(s)")
+    typer.echo("")
+    typer.echo(
+        f"Summary: {len(files)} file(s), {indexed} indexed, {updated} updated, {skipped} skipped, {failed} failed."
+    )

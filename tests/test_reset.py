@@ -22,6 +22,6 @@ def test_reset_clears_indexed_state(memtool_env: Path, tmp_path: Path) -> None:
 
     status_result = runner.invoke(app, ["status"])
     assert status_result.exit_code == 0
-    assert "Documents: 0" in status_result.stdout
-    assert "Chunks:    0" in status_result.stdout
-    assert "Errors:    0" in status_result.stdout
+    assert "Documents:           0" in status_result.stdout
+    assert "Chunks:              0" in status_result.stdout
+    assert "Errors:              0" in status_result.stdout

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -9,7 +10,9 @@ from memtool.db import connect
 from memtool.inspect import inspect_documents
 
 
-def inspect_command(path: str) -> None:
+def inspect_command(
+    path: Annotated[str, typer.Argument(help="Indexed file or directory to inspect.")]
+) -> None:
     target = Path(path)
     if not target.exists():
         raise typer.BadParameter(f"Path does not exist: {target}")
@@ -25,22 +28,47 @@ def inspect_command(path: str) -> None:
     if not inspections:
         typer.echo("memtool inspect")
         typer.echo("Results: 0 documents.")
+        typer.echo("")
+        typer.echo("Summary: documents=0.")
         raise typer.Exit(code=0)
 
     typer.echo("memtool inspect")
-    typer.echo(f"Documents: {len(inspections)}")
+    typer.echo(f"Results:             {len(inspections)} document(s)")
     typer.echo("")
     for inspection in inspections:
+        typer.echo(f"File:         {inspection.filename}")
+        typer.echo(f"Format:       {inspection.format_name}")
+        typer.echo(f"Render Mode:  {inspection.render_mode}")
         typer.echo(f"Path:         {inspection.path}")
         typer.echo(f"Status:       {inspection.status}")
         typer.echo(f"File Hash:    {inspection.file_hash}")
         typer.echo(f"Indexed Time: {inspection.indexed_time}")
+        typer.echo(f"Rendered:     {inspection.rendered_chars} char(s)")
         typer.echo(f"Chunks:       {inspection.chunk_count}")
+        typer.echo(
+            f"Chunking:     size={inspection.chunk_size} overlap={inspection.chunk_overlap}"
+        )
+        typer.echo(
+            f"Preview:      first {inspection.preview_limit} chunk(s), {inspection.preview_char_limit} char(s) each"
+        )
+        typer.echo(
+            f"Chunk Note:   {'large rendered content spans multiple chunks' if inspection.large_content else 'rendered content fits normal chunking expectations'}"
+        )
+        if inspection.previews_truncated:
+            typer.echo(
+                f"Preview Note: showing first {inspection.preview_limit} of {inspection.chunk_count} chunk(s)"
+            )
+        else:
+            typer.echo("Preview Note: full chunk preview set shown")
         typer.echo(f"Searchable:   {'yes' if inspection.searchable else 'no'}")
         if inspection.chunk_previews:
             for preview in inspection.chunk_previews:
-                typer.echo(f"Chunk {preview.chunk_index}:     {preview.preview}")
+                typer.echo(
+                    f"Chunk {preview.chunk_index}:     chars={preview.char_count} "
+                    f"range={preview.start_char}-{preview.end_char} {preview.preview}"
+                    f"{' [preview truncated]' if preview.preview_truncated else ''}"
+                )
         else:
             typer.echo("Chunk Previews: none")
         typer.echo("")
-    typer.echo(f"Summary: {len(inspections)} document(s).")
+    typer.echo(f"Summary: documents={len(inspections)}.")

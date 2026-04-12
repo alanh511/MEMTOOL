@@ -17,10 +17,18 @@ def test_doctor_reports_paths_and_uninitialized_state(memtool_env: Path) -> None
     assert "App Dir:" in result.stdout
     assert "DB Path:" in result.stdout
     assert "Log Path:" in result.stdout
+    assert "DB Exists:    yes" in result.stdout
+    assert "Log Exists:   no" in result.stdout
     assert "Initialized:  no" in result.stdout
     assert "Trigger chunks_ai: no" in result.stdout
+    assert "Trigger Health: degraded" in result.stdout
+    assert "Chunking:     size=800 overlap=120" in result.stdout
+    assert "Chunk Warn:   rendered >= 3200 char(s)" in result.stdout
+    assert "Preview:      first 5 chunk(s), 80 char(s) each" in result.stdout
+    assert "Formats:      .txt, .md, .json, .csv" in result.stdout
     assert "Documents:    0" in result.stdout
-    assert "Summary: initialized=no, documents=0, chunks=0, errors=0." in result.stdout
+    assert "Last Ingest:  none" in result.stdout
+    assert "Summary: initialized=no, trigger_health=degraded, documents=0, chunks=0, errors=0." in result.stdout
 
 
 def test_doctor_reports_initialized_schema_and_counts(memtool_env: Path, tmp_path: Path) -> None:
@@ -39,6 +47,10 @@ def test_doctor_reports_initialized_schema_and_counts(memtool_env: Path, tmp_pat
     assert "Trigger chunks_ai: yes" in result.stdout
     assert "Trigger chunks_ad: yes" in result.stdout
     assert "Trigger chunks_au: yes" in result.stdout
+    assert "Trigger Health: healthy" in result.stdout
+    assert "Chunk Warn:   rendered >= 3200 char(s)" in result.stdout
+    assert "Preview:      first 5 chunk(s), 80 char(s) each" in result.stdout
     assert "Documents:    1" in result.stdout
     assert "Chunks:       1" in result.stdout
-    assert "Summary: initialized=yes, documents=1, chunks=1, errors=0." in result.stdout
+    assert "Last Ingest:  seen=1 indexed=1 updated=0 skipped=0 failed=0" in result.stdout
+    assert "Summary: initialized=yes, trigger_health=healthy, documents=1, chunks=1, errors=0." in result.stdout

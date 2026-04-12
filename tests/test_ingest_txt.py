@@ -22,14 +22,37 @@ def test_ingest_txt_indexes_and_skips_unchanged_file(memtool_env: Path, tmp_path
     first_result = runner.invoke(app, ["ingest", str(source_dir)])
     assert first_result.exit_code == 0
     assert "INDEXED" in first_result.stdout
+    assert "(format=text, chunks=1, chars=19, chunking=800/120)" in first_result.stdout
     assert "Files seen: 1" in first_result.stdout
     assert "Indexed:    1" in first_result.stdout
+    assert "Chunks:     1" in first_result.stdout
+    assert "Rendered:   19 char(s)" in first_result.stdout
+    assert "Chunking:   size=800 overlap=120" in first_result.stdout
+    assert "Warnings:   0 large file(s)" in first_result.stdout
+    assert "Summary: 1 file(s), 1 indexed, 0 updated, 0 skipped, 0 failed." in first_result.stdout
 
     second_result = runner.invoke(app, ["ingest", str(source_dir)])
     assert second_result.exit_code == 0
     assert "SKIPPED" in second_result.stdout
+    assert "(unchanged hash, format=text, chunks=1, chars=19, chunking=800/120)" in second_result.stdout
     assert "Skipped:    1" in second_result.stdout
     assert "Failed:     0" in second_result.stdout
+
+
+def test_ingest_reports_warning_for_large_rendered_content(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    large_text = ("banana " * 600).strip()
+    (source_dir / "large.txt").write_text(large_text, encoding="utf-8")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+
+    result = runner.invoke(app, ["ingest", str(source_dir)])
+
+    assert result.exit_code == 0
+    assert "warning=large rendered content" in result.stdout
+    assert "Warnings:   1 large file(s)" in result.stdout
 
 
 def test_empty_text_update_removes_searchable_hits(memtool_env: Path, tmp_path: Path) -> None:

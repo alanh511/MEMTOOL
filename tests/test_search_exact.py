@@ -22,10 +22,15 @@ def test_search_returns_visible_match(memtool_env: Path, tmp_path: Path) -> None
 
     assert result.exit_code == 0
     assert "memtool search" in result.stdout
-    assert f"Path:    {normalize_document_path(file_path)}" in result.stdout
-    assert "Chunk:   0" in result.stdout
+    assert "Query:               banana" in result.stdout
+    assert "Search Mode:         all terms" in result.stdout
+    assert "Match Reason:        terms=banana" in result.stdout
+    assert f"Path:                {normalize_document_path(file_path)}" in result.stdout
+    assert "Chunk:               0" in result.stdout
+    assert "Matched By:          terms=banana" in result.stdout
     assert "[banana]" in result.stdout
-    assert "Summary: 1 hit(s)." in result.stdout
+    assert "Results:             1 hit(s)" in result.stdout
+    assert "Summary: hits=1, mode=all terms." in result.stdout
 
 
 def test_search_handles_ordinary_punctuation_and_quotes(memtool_env: Path, tmp_path: Path) -> None:
@@ -40,8 +45,51 @@ def test_search_handles_ordinary_punctuation_and_quotes(memtool_env: Path, tmp_p
     result = runner.invoke(app, ["search", 'banana "rocket'])
 
     assert result.exit_code == 0
+    assert "Search Mode:         all terms" in result.stdout
+    assert "Match Reason:        terms=banana, rocket" in result.stdout
     assert "[banana]" in result.stdout
     assert "[rocket]" in result.stdout
+
+
+def test_search_handles_quoted_phrases_as_phrase_matches(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    file_path = source_dir / "test.txt"
+    file_path.write_text("banana rocket zebra", encoding="utf-8")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["search", '"rocket zebra"'])
+
+    assert result.exit_code == 0
+    assert "Search Mode:         all phrases" in result.stdout
+    assert 'Match Reason:        phrases="rocket zebra"' in result.stdout
+    assert f"Path:                {normalize_document_path(file_path)}" in result.stdout
+    assert 'Matched By:          phrases="rocket zebra"' in result.stdout
+    assert "[rocket] [zebra]" in result.stdout or "[rocket zebra]" in result.stdout
+
+
+def test_search_reports_zero_hits_as_clean_empty_state(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    (source_dir / "test.txt").write_text("banana rocket zebra", encoding="utf-8")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["search", "kiwi"])
+
+    assert result.exit_code == 0
+    assert "memtool search" in result.stdout
+    assert "Query:               kiwi" in result.stdout
+    assert "Search Mode:         all terms" in result.stdout
+    assert "Match Reason:        terms=kiwi" in result.stdout
+    assert "Results: 0 hits." in result.stdout
+    assert "Guidance:            Try fewer terms, a shorter phrase, or `memtool inspect` to review indexed content." in result.stdout
+    assert "Summary: hits=0." in result.stdout
 
 
 def test_search_rejects_query_without_searchable_tokens(memtool_env: Path) -> None:

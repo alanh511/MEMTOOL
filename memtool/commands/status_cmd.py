@@ -14,10 +14,10 @@ def status_command() -> None:
     conn.close()
 
     typer.echo("memtool status")
-    typer.echo(f"Documents: {status['documents']}")
-    typer.echo(f"Chunks:    {status['chunks']}")
-    typer.echo(f"Errors:    {status['errors']}")
+    typer.echo(f"Documents:           {status['documents']}")
+    typer.echo(f"Chunks:              {status['chunks']}")
+    typer.echo(f"Errors:              {status['errors']}")
     typer.echo("")
     typer.echo(
-        f"Summary: {status['documents']} document(s), {status['chunks']} chunk(s), {status['errors']} error(s)."
+        f"Summary: documents={status['documents']}, chunks={status['chunks']}, errors={status['errors']}."
     )
