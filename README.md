@@ -134,6 +134,7 @@ At the folder level, `ingest` also summarizes how many files looked chat-like, h
 For chat-shaped files, `search` now also tries to show a more readable chat context line when the hit clearly maps to a timestamp/role-style transcript line or a normalized `message N: ...` line. If the file is not clearly chat-shaped, search stays on the normal snippet path.
 For pasted transcripts, you can also use [scripts/prepare_chat_transcript.ps1](/C:/Users/alanh/MEMTOOL/scripts/prepare_chat_transcript.ps1) to wrap a plain transcript into a consistent markdown export before ingest.
 For messier chat dumps, the local helper scripts in [CHAT_CONVERSION_HELPERS.md](/C:/Users/alanh/MEMTOOL/CHAT_CONVERSION_HELPERS.md) cover small cleanup tasks such as normalizing obvious timestamp/speaker separators and splitting explicit multi-block exports into one conversation per file.
+The intended flow is: keep the original export, make a cleaned copy only when needed, then validate the result with `memtool inspect`, `memtool search`, and `memtool verify`.
 
 ## Text Rendering Rules
 

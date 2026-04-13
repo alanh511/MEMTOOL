@@ -8,9 +8,9 @@ The purpose of this file is to make the current checkpoint chain easier to under
 
 For future `v0.2` chat/archive work, the current best base is:
 
-- `v0.2-search-ordering-polish`
+- `v0.2-chat-archive-operator-foundation`
 
-That tag includes the current chat-import, diagnostics, grouped search, and exact-search ordering work.
+That tag includes the current chat-import, operator-reporting, archive-validation, and conversion-helper work.
 
 ## Current v0.2 Checkpoint Chain
 
@@ -22,6 +22,11 @@ That tag includes the current chat-import, diagnostics, grouped search, and exac
 - `v0.2-directory-search-result-grouping`
 - `v0.2-chat-import-guidance`
 - `v0.2-search-ordering-polish`
+- `v0.2-chat-archive-foundation`
+- `v0.2-large-archive-operator-pass`
+- `v0.2-archive-validation-pass`
+- `v0.2-chat-archive-operator-foundation`
+- `v0.2-conversion-helper-pass`
 
 Separate experimental branch checkpoint:
 
@@ -43,6 +48,8 @@ That PDF checkpoint is useful, but it is still experimental and should not be tr
   - then SQLite `bm25` as a tie-breaker
 - operator guidance for preparing chat imports
 - a small helper script for wrapping pasted transcripts into markdown
+- archive-level validation and smoke workflow guidance
+- small local conversion helpers for transcript normalization and explicit multi-block splitting
 
 ## What This Line Does Not Include Yet
 
@@ -60,7 +67,7 @@ That PDF checkpoint is useful, but it is still experimental and should not be tr
 Reasonable next bounded passes from the current base:
 
 - milestone shaping and release notes polish for the `v0.2` line
-- more operator guidance or sample conversion helpers if real import friction remains
+- helper docs and examples polish if real import friction remains
 - cautious search-surface polish if a concrete operator pain point appears
 
 Less urgent and higher-risk directions:

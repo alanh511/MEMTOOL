@@ -10,6 +10,12 @@ General rules:
 - keep attachments out of the text body, or replace them with short text placeholders
 - prefer readable exported text over proprietary app databases
 
+Quick rule of thumb:
+
+- if it is already readable, keep it simple
+- if it is messy but still plain text, use a helper
+- if it is already clean JSON or CSV, preserve that structure
+
 ## Good `.md` Shape
 
 Use markdown when you want a readable transcript that still looks natural in a text editor.
@@ -114,3 +120,10 @@ For messier exports, see [CHAT_CONVERSION_HELPERS.md](/C:/Users/alanh/MEMTOOL/CH
 - normalizing common timestamp/speaker separator patterns
 - splitting explicit multi-block exports into one-conversation-per-file
 - choosing the smallest helper that gets the archive into a trustworthy shape
+
+Recommended order:
+
+1. keep the original export untouched
+2. make a cleaned copy
+3. ingest the cleaned copy
+4. use `memtool inspect` and `memtool search` to confirm the result is actually better
