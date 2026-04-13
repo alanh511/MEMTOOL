@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import sqlite3
 
+from memtool.chat_diagnostics import find_chat_search_context
 from memtool.models import SearchHit, SearchPlan
 
 
@@ -46,7 +47,8 @@ def search_exact(
     try:
         rows = conn.execute(
             """
-            SELECT d.path, c.chunk_index, snippet(chunk_fts, 0, '[', ']', '...', 12) AS snippet
+            SELECT d.path, d.filename, c.chunk_index, c.text,
+                   snippet(chunk_fts, 0, '[', ']', '...', 12) AS snippet
             FROM chunk_fts
             JOIN chunks c ON c.id = chunk_fts.rowid
             JOIN documents d ON d.id = c.document_id
@@ -63,6 +65,7 @@ def search_exact(
             path=row["path"],
             chunk_index=row["chunk_index"],
             snippet=row["snippet"],
+            chat_context=find_chat_search_context(row["text"], plan.terms, plan.phrases),
         )
         for row in rows
     ]

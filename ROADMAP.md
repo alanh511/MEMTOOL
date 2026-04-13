@@ -46,6 +46,7 @@ These are candidate branches, not promises:
 - chat-export normalization and operator prep guidance within existing `.txt`, `.md`, `.json`, and `.csv` support
 - conservative conversation-boundary diagnostics for chat-shaped imports
 - directory-level ingest reporting for mixed chat archives
+- search-result quality improvements for chat-shaped files
 - PDF feasibility investigation as an experiment branch
 - better operator reporting polish based on real manual validation
 

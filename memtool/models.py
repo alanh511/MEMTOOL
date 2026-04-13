@@ -14,6 +14,7 @@ class SearchHit:
     path: str
     chunk_index: int
     snippet: str
+    chat_context: str | None
 
 
 @dataclass(slots=True)

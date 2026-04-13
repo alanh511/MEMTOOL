@@ -7,6 +7,8 @@ from typer.testing import CliRunner
 from memtool.cli import app
 from memtool.paths import normalize_document_path
 
+FIXTURE_DIR = Path(__file__).parent / "fixtures" / "formats"
+
 
 def test_search_returns_visible_match(memtool_env: Path, tmp_path: Path) -> None:
     runner = CliRunner()
@@ -100,3 +102,64 @@ def test_search_rejects_query_without_searchable_tokens(memtool_env: Path) -> No
 
     assert result.exit_code == 1
     assert "Search query must include at least one letter or number." in result.stdout
+
+
+def test_search_shows_chat_context_for_markdown_transcript_hits(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    file_path = source_dir / "chat.md"
+    file_path.write_text(
+        (FIXTURE_DIR / "markdown_chat.md").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["search", "older data"])
+
+    assert result.exit_code == 0
+    assert f"Path:                {normalize_document_path(file_path)}" in result.stdout
+    assert "Chat Context:        [2026-04-13 09:10] User: How do I attach the older data to memtool?" in result.stdout
+
+
+def test_search_shows_chat_context_for_json_chat_hits(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    file_path = source_dir / "chat.json"
+    file_path.write_text(
+        (FIXTURE_DIR / "json_chat_messages.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["search", "memtool.db"])
+
+    assert result.exit_code == 0
+    assert f"Path:                {normalize_document_path(file_path)}" in result.stdout
+    assert "Chat Context:        message 2: | timestamp=2026-04-13T09:11:00 | role=assistant | content=Point memtool at the old state folder or old memtool.db." in result.stdout
+
+
+def test_search_keeps_generic_files_on_plain_snippet_path(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    (source_dir / "chat.csv").write_text(
+        (FIXTURE_DIR / "csv_chat_messages.csv").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    note_path = source_dir / "notes.txt"
+    note_path.write_text("banana rocket zebra", encoding="utf-8")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["search", "banana"])
+
+    assert result.exit_code == 0
+    assert f"Path:                {normalize_document_path(note_path)}" in result.stdout
+    assert "Snippet:             [banana] rocket zebra" in result.stdout

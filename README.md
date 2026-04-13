@@ -129,6 +129,7 @@ message 1: | timestamp=2026-04-13T09:10:00 | role=user | content=How do I attach
 If a JSON or CSV file is not clearly chat-shaped, memtool falls back to the normal generic rendering rules instead of guessing.
 Likewise, chat diagnostics in `inspect` stay conservative: if a transcript shape is ambiguous, memtool does not invent conversation boundaries.
 At the folder level, `ingest` also summarizes how many files looked chat-like, how many looked like one conversation versus multiple blocks, and how many stayed generic.
+For chat-shaped files, `search` now also tries to show a more readable chat context line when the hit clearly maps to a timestamp/role-style transcript line or a normalized `message N: ...` line. If the file is not clearly chat-shaped, search stays on the normal snippet path.
 
 ## Text Rendering Rules
 
@@ -302,6 +303,7 @@ memtool search "\"rocket zebra\""
 
 Shows the original query, how memtool interpreted it, why each result matched, match snippets, and a final hit summary.
 Unquoted words are treated as required terms. Quoted text is treated as a required phrase when the quotes are balanced.
+For chat-shaped files, search may also show a `Chat Context:` line to make speaker/timestamp context easier to read without changing how the content is stored.
 For empty results it reports `Results: 0 hits.`, gives a short next-step hint, and still exits cleanly.
 
 `inspect`

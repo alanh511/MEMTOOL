@@ -40,6 +40,8 @@ def search_command(
         typer.echo(f"Path:                {hit.path}")
         typer.echo(f"Chunk:               {hit.chunk_index}")
         typer.echo(f"Matched By:          {plan.match_reason}")
+        if hit.chat_context:
+            typer.echo(f"Chat Context:        {hit.chat_context}")
         typer.echo(f"Snippet:             {hit.snippet}")
         typer.echo("")
     typer.echo(f"Results:             {len(hits)} hit(s)")
