@@ -51,6 +51,7 @@ These are candidate branches, not promises:
 - operator conversion guidance and light sample export helpers for chat imports
 - search ordering and ranking polish for mixed chat archives
 - larger mixed-archive operator summaries for ingest, doctor, and search
+- archive-level validation and smoke workflows for larger mixed chat archives
 - PDF feasibility investigation as an experiment branch
 - better operator reporting polish based on real manual validation
 

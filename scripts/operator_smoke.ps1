@@ -3,8 +3,11 @@ param(
     [string]$TargetFolder,
 
     [string]$SearchQuery = "banana",
+    [string[]]$ExtraSearchQueries = @(),
 
-    [string]$InspectTarget = ""
+    [string]$InspectTarget = "",
+
+    [switch]$ArchiveMode
 )
 
 $ErrorActionPreference = "Stop"
@@ -23,25 +26,52 @@ $resolvedInspect = if ($InspectTarget) {
     $resolvedTarget
 }
 
-$steps = @(
-    @("init"),
-    @("ingest", $resolvedTarget),
-    @("status"),
-    @("search", $SearchQuery),
-    @("inspect", $resolvedInspect),
-    @("doctor"),
-    @("verify")
-)
+$queries = @($SearchQuery) + $ExtraSearchQueries | Where-Object { $_ -and $_.Trim() }
 
-foreach ($step in $steps) {
-    $commandText = "python -m memtool " + ($step -join " ")
+function Invoke-MemtoolStep {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string[]]$Arguments
+    )
+
+    $commandText = "python -m memtool " + ($Arguments -join " ")
     Write-Host ""
     Write-Host "==> $commandText"
-    & python -m memtool @step
+    & python -m memtool @Arguments
     if ($LASTEXITCODE -ne 0) {
         throw "Smoke step failed: $commandText"
     }
 }
 
+$steps = @(
+    @("init"),
+    @("ingest", $resolvedTarget),
+    @("status")
+)
+
+foreach ($step in $steps) {
+    Invoke-MemtoolStep -Arguments $step
+}
+
+if ($ArchiveMode) {
+    Invoke-MemtoolStep -Arguments @("doctor")
+}
+
+foreach ($query in $queries) {
+    Invoke-MemtoolStep -Arguments @("search", $query)
+}
+
+Invoke-MemtoolStep -Arguments @("inspect", $resolvedInspect)
+
+if (-not $ArchiveMode) {
+    Invoke-MemtoolStep -Arguments @("doctor")
+}
+
+Invoke-MemtoolStep -Arguments @("verify")
+
 Write-Host ""
-Write-Host "Smoke check complete."
+if ($ArchiveMode) {
+    Write-Host "Archive smoke check complete."
+} else {
+    Write-Host "Smoke check complete."
+}

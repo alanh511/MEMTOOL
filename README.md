@@ -395,6 +395,7 @@ If `verify` reports a mismatch:
 3. `memtool reset --yes` only if repair guidance says the stored links are no longer trustworthy
 
 For a repeatable local sanity pass on future branches, run [scripts/operator_smoke.ps1](/C:/Users/alanh/MEMTOOL/scripts/operator_smoke.ps1) against a test folder.
+For larger mixed folders, use [ARCHIVE_VALIDATION.md](/C:/Users/alanh/MEMTOOL/ARCHIVE_VALIDATION.md) with the same script in `-ArchiveMode` so ingest, doctor, grouped search output, inspect, and verify are exercised together.
 
 ## One-file proof
 
@@ -435,6 +436,12 @@ Operator smoke check:
 .\scripts\operator_smoke.ps1 -TargetFolder C:\tmp\memtest -SearchQuery banana
 ```
 
+Archive validation check:
+
+```powershell
+.\scripts\operator_smoke.ps1 -TargetFolder C:\tmp\chat-archive -SearchQuery banana -ExtraSearchQueries rocket,project -ArchiveMode
+```
+
 Chat transcript helper:
 
 ```powershell
@@ -443,6 +450,7 @@ Chat transcript helper:
 
 Planning notes for post-`v0.1.0` work live in [ROADMAP.md](/C:/Users/alanh/MEMTOOL/ROADMAP.md).
 The current `v0.2` working milestone summary lives in [V0_2_WORKING_NOTES.md](/C:/Users/alanh/MEMTOOL/V0_2_WORKING_NOTES.md).
+The larger-folder validation checklist lives in [ARCHIVE_VALIDATION.md](/C:/Users/alanh/MEMTOOL/ARCHIVE_VALIDATION.md).
 
 ## Roadmap
 
