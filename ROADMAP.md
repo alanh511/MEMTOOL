@@ -47,6 +47,7 @@ These are candidate branches, not promises:
 - conservative conversation-boundary diagnostics for chat-shaped imports
 - directory-level ingest reporting for mixed chat archives
 - search-result quality improvements for chat-shaped files
+- grouped search result presentation for mixed chat archives
 - PDF feasibility investigation as an experiment branch
 - better operator reporting polish based on real manual validation
 

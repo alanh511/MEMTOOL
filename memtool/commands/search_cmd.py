@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections import OrderedDict
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -35,14 +37,31 @@ def search_command(
         typer.echo("Summary: hits=0.")
         raise typer.Exit(code=0)
 
-    typer.echo("")
+    grouped_hits: OrderedDict[str, list] = OrderedDict()
     for hit in hits:
-        typer.echo(f"Path:                {hit.path}")
-        typer.echo(f"Chunk:               {hit.chunk_index}")
-        typer.echo(f"Matched By:          {plan.match_reason}")
-        if hit.chat_context:
-            typer.echo(f"Chat Context:        {hit.chat_context}")
-        typer.echo(f"Snippet:             {hit.snippet}")
+        grouped_hits.setdefault(hit.path, []).append(hit)
+
+    parent_dirs = {str(Path(path).parent) for path in grouped_hits}
+
+    typer.echo("")
+    current_directory: str | None = None
+    for path, file_hits in grouped_hits.items():
+        directory = str(Path(path).parent)
+        if len(parent_dirs) > 1 and directory != current_directory:
+            typer.echo(f"Directory:           {directory}")
+            typer.echo("")
+            current_directory = directory
+
+        typer.echo(f"File:                {path}")
+        typer.echo(f"File Hits:           {len(file_hits)}")
+        for hit in file_hits:
+            typer.echo(f"Chunk:               {hit.chunk_index}")
+            typer.echo(f"Matched By:          {plan.match_reason}")
+            if hit.chat_context:
+                typer.echo(f"Chat Context:        {hit.chat_context}")
+            typer.echo(f"Snippet:             {hit.snippet}")
+            typer.echo("")
         typer.echo("")
+    typer.echo(f"Files Matched:       {len(grouped_hits)}")
     typer.echo(f"Results:             {len(hits)} hit(s)")
-    typer.echo(f"Summary: hits={len(hits)}, mode={plan.mode_label}.")
+    typer.echo(f"Summary: hits={len(hits)}, files={len(grouped_hits)}, mode={plan.mode_label}.")

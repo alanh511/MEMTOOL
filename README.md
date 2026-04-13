@@ -304,6 +304,7 @@ memtool search "\"rocket zebra\""
 Shows the original query, how memtool interpreted it, why each result matched, match snippets, and a final hit summary.
 Unquoted words are treated as required terms. Quoted text is treated as a required phrase when the quotes are balanced.
 For chat-shaped files, search may also show a `Chat Context:` line to make speaker/timestamp context easier to read without changing how the content is stored.
+When multiple hits come from the same file, search groups them under one file heading to reduce repeated path noise in mixed archive folders.
 For empty results it reports `Results: 0 hits.`, gives a short next-step hint, and still exits cleanly.
 
 `inspect`
