@@ -276,6 +276,7 @@ memtool ingest C:\path\to\folder
 Supported v0.1 input types: `.txt`, `.md`, `.json`, `.csv`
 Per-file ingest output includes detected format, chunk count, rendered character count, chunking settings, explicit file/render limits, and warnings for unusually large rendered content.
 For mixed chat archives, ingest also reports conservative shape hints such as `shape=chat-like/one conversation`, `shape=chat-like/multiple blocks`, or `shape=generic`. When timestamp/role-style message lines are detectable, ingest reports that too. If the file shape is ambiguous, memtool keeps the report generic instead of inventing structure.
+For larger mixed archives, ingest also adds a compact archive summary with format counts and average rendered/chunk totals so operators can read the folder as a whole instead of only one file at a time.
 Files can be:
 - indexed normally
 - indexed with truncated rendered content when the render cap is reached
@@ -308,6 +309,7 @@ Unquoted words are treated as required terms. Quoted text is treated as a requir
 For chat-shaped files, search may also show a `Chat Context:` line to make speaker/timestamp context easier to read without changing how the content is stored.
 When multiple hits come from the same file, search groups them under one file heading to reduce repeated path noise in mixed archive folders.
 When multiple exact matches are returned, search orders them by phrase hits first, then term density, then SQLite `bm25` as a tie-breaker so the ordering stays visible and explainable.
+When a search spans a larger mixed archive, search also adds a compact archive-view summary so operators can see hit distribution across directories before reading the grouped file details.
 For empty results it reports `Results: 0 hits.`, gives a short next-step hint, and still exits cleanly.
 
 `inspect`
@@ -333,6 +335,7 @@ memtool doctor
 
 Shows resolved state paths, db/log existence, initialization status, FTS trigger health, chunking settings, preview limits, large-content warning threshold, supported formats, counts, last ingest summary, and a final summary line.
 The doctor report also shows the active file-size and rendered-character ingest limits.
+For larger or mixed archives, `doctor` also reports a simple archive scale hint and the observed format breakdown from indexed documents.
 
 `verify`
 

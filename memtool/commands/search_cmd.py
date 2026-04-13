@@ -43,8 +43,20 @@ def search_command(
         grouped_hits.setdefault(hit.path, []).append(hit)
 
     parent_dirs = {str(Path(path).parent) for path in grouped_hits}
+    directory_counts: OrderedDict[str, int] = OrderedDict()
+    for path, file_hits in grouped_hits.items():
+        directory = str(Path(path).parent)
+        directory_counts[directory] = directory_counts.get(directory, 0) + len(file_hits)
 
     typer.echo("")
+    if len(grouped_hits) >= 4:
+        typer.echo("Archive View:        grouped file summary enabled")
+        if len(directory_counts) > 1:
+            dir_summary = " | ".join(
+                f"{directory}={count} hit(s)" for directory, count in directory_counts.items()
+            )
+            typer.echo(f"Directories:         {dir_summary}")
+        typer.echo("")
     current_directory: str | None = None
     for path, file_hits in grouped_hits.items():
         directory = str(Path(path).parent)

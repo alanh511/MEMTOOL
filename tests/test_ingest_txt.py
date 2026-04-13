@@ -254,3 +254,6 @@ def test_ingest_reports_mixed_chat_archive_shapes(memtool_env: Path, tmp_path: P
     assert "shape=generic" in result.stdout
     assert "Chat:       4 chat-like file(s)" in result.stdout
     assert "Convos:     3 one conversation, 1 multi-block, 1 generic" in result.stdout
+    assert "Archive:    large mixed archive summary enabled" in result.stdout
+    assert "Formats:    csv=1 json=1 markdown=1 text=2" in result.stdout
+    assert "Averages:" in result.stdout

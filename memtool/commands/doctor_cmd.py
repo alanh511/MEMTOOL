@@ -28,6 +28,12 @@ def doctor_command() -> None:
         f"Preview:      first {report['preview_limit_chunks']} chunk(s), {report['preview_char_limit']} char(s) each"
     )
     typer.echo(f"Formats:      {', '.join(report['supported_extensions'])}")
+    typer.echo(f"Archive:      {report['archive_scale']}")
+    if report["format_counts"]:
+        breakdown = " ".join(
+            f"{name}={count}" for name, count in report["format_counts"].items()
+        )
+        typer.echo(f"Formats Seen: {breakdown}")
     typer.echo(f"Documents:    {counts['documents']}")
     typer.echo(f"Chunks:       {counts['chunks']}")
     typer.echo(f"Errors:       {counts['errors']}")

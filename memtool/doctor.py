@@ -37,6 +37,28 @@ def get_doctor_report() -> dict[str, object]:
         trigger_healthy = all(trigger_status.values())
 
         counts = get_status(conn) if initialized else {"documents": 0, "chunks": 0, "errors": 0}
+        format_counts = {}
+        if initialized:
+            format_rows = conn.execute(
+                """
+                SELECT
+                    CASE
+                        WHEN lower(filename) LIKE '%.txt' THEN '.txt'
+                        WHEN lower(filename) LIKE '%.md' THEN '.md'
+                        WHEN lower(filename) LIKE '%.json' THEN '.json'
+                        WHEN lower(filename) LIKE '%.csv' THEN '.csv'
+                        ELSE 'other'
+                    END AS format_name,
+                    COUNT(*) AS count
+                FROM documents
+                GROUP BY format_name
+                ORDER BY format_name
+                """
+            ).fetchall()
+            format_counts = {
+                row["format_name"]: row["count"]
+                for row in format_rows
+            }
         last_run = conn.execute(
             """
             SELECT started_time, finished_time, files_seen, files_indexed, files_updated, files_skipped, files_failed
@@ -66,5 +88,9 @@ def get_doctor_report() -> dict[str, object]:
         "preview_limit_chunks": 5,
         "preview_char_limit": 80,
         "counts": counts,
+        "format_counts": format_counts,
+        "archive_scale": (
+            "large archive" if counts["documents"] >= 5 else "small archive"
+        ),
         "last_ingest_run": dict(last_run) if last_run else None,
     }

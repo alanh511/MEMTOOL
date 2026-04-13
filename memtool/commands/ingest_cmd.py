@@ -46,6 +46,7 @@ def ingest_command(
     one_conversation_files = 0
     multi_block_files = 0
     generic_files = 0
+    format_counts: dict[str, int] = {}
 
     for file_path in files:
         try:
@@ -59,6 +60,7 @@ def ingest_command(
             )
             total_chunks += result.chunk_count
             total_rendered_chars += result.rendered_chars
+            format_counts[result.format_name] = format_counts.get(result.format_name, 0) + 1
             limit_note = f", limit={result.limit_reason}" if result.limit_applied else ""
             warning_note = ", warning=large rendered content" if result.large_content else ""
             if result.chat_shape is None:
@@ -169,6 +171,15 @@ def ingest_command(
     typer.echo(f"Warnings:   {large_files} large file(s)")
     typer.echo(f"Chat:       {chat_like_files} chat-like file(s)")
     typer.echo(f"Convos:     {one_conversation_files} one conversation, {multi_block_files} multi-block, {generic_files} generic")
+    if len(files) >= 5:
+        format_summary = " ".join(
+            f"{name}={count}" for name, count in sorted(format_counts.items())
+        )
+        avg_chunks = total_chunks / len(files) if files else 0
+        avg_chars = total_rendered_chars / len(files) if files else 0
+        typer.echo("Archive:    large mixed archive summary enabled")
+        typer.echo(f"Formats:    {format_summary}")
+        typer.echo(f"Averages:   chunks={avg_chunks:.1f}/file rendered={avg_chars:.1f} char(s)/file")
     typer.echo("")
     typer.echo(
         f"Summary: {len(files)} file(s), {indexed} indexed, {updated} updated, {skipped} skipped, {failed} failed."
