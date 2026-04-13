@@ -7,6 +7,12 @@ from typer.testing import CliRunner
 from memtool.cli import app
 from memtool.paths import normalize_document_path
 
+FIXTURE_DIR = Path(__file__).parent / "fixtures" / "formats"
+
+
+def _fixture_path(name: str) -> Path:
+    return FIXTURE_DIR / name
+
 
 def test_inspect_file_shows_document_state(memtool_env: Path, tmp_path: Path) -> None:
     runner = CliRunner()
@@ -114,3 +120,45 @@ def test_inspect_marks_truncated_chunk_preview_text(memtool_env: Path, tmp_path:
 
     assert result.exit_code == 0
     assert "[preview truncated]" in result.stdout
+
+
+def test_inspect_reports_single_conversation_diagnostics_for_chat_json(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    file_path = source_dir / "chat.json"
+    file_path.write_text(
+        _fixture_path("json_chat_messages.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["inspect", str(file_path)])
+
+    assert result.exit_code == 0
+    assert "Chat Shape:   one conversation" in result.stdout
+    assert "Chat Blocks:  1" in result.stdout
+    assert "Chat Lines:   timestamp/role style lines detected" in result.stdout
+
+
+def test_inspect_reports_multiple_conversation_blocks_for_chat_transcript(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    file_path = source_dir / "multi.txt"
+    file_path.write_text(
+        _fixture_path("text_chat_multi_block.txt").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["inspect", str(file_path)])
+
+    assert result.exit_code == 0
+    assert "Chat Shape:   multiple conversation blocks" in result.stdout
+    assert "Chat Blocks:  2" in result.stdout
+    assert "Chat Lines:   timestamp/role style lines detected" in result.stdout

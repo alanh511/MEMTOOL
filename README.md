@@ -127,6 +127,7 @@ message 1: | timestamp=2026-04-13T09:10:00 | role=user | content=How do I attach
 ```
 
 If a JSON or CSV file is not clearly chat-shaped, memtool falls back to the normal generic rendering rules instead of guessing.
+Likewise, chat diagnostics in `inspect` stay conservative: if a transcript shape is ambiguous, memtool does not invent conversation boundaries.
 
 ## Text Rendering Rules
 
@@ -312,6 +313,7 @@ memtool inspect C:\path\to\folder
 
 Shows stored path, detected format, render mode, hash, indexed time, rendered character count, chunking settings, chunk previews with char ranges, preview limits, searchable state, and a final `documents=...` summary.
 If a file was partially rendered or rejected by limits, `inspect` shows that in `Status` and `Status Note`.
+For chat-shaped files, `inspect` also reports conservative diagnostics such as whether the file appears to contain one conversation or multiple conversation blocks, whether timestamp/role-style message lines were detected, and the conversation-block count when that shape is clear enough to report safely.
 
 `doctor`
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import os
+import re
 import sqlite3
 
 from memtool.config import AppConfig
@@ -12,6 +13,18 @@ from memtool.paths import normalize_document_path
 
 
 PREVIEW_CHAR_LIMIT = 80
+CHAT_MESSAGE_PATTERN = re.compile(
+    r"^message\s+\d+:\s*\|\s*timestamp=.*\|\s*role=.*\|\s*content=.*$",
+    re.IGNORECASE,
+)
+TIMESTAMP_ROLE_LINE_PATTERN = re.compile(
+    r"^\[\d{4}-\d{2}-\d{2}[^\]]*\]\s*[^:]{1,40}:\s*$",
+    re.IGNORECASE,
+)
+CONVERSATION_BLOCK_PATTERN = re.compile(
+    r"^(?:#\s*)?(?:chat(?:\s+export)?|conversation|thread)(?:\s*[:#-].*)?$",
+    re.IGNORECASE,
+)
 
 
 def _build_preview(text: str, limit: int = PREVIEW_CHAR_LIMIT) -> tuple[str, bool]:
@@ -19,6 +32,47 @@ def _build_preview(text: str, limit: int = PREVIEW_CHAR_LIMIT) -> tuple[str, boo
     if len(collapsed) <= limit:
         return collapsed, False
     return collapsed[: limit - 3] + "...", True
+
+
+def _reconstruct_document_text(chunk_rows: list[sqlite3.Row], overlap: int) -> str:
+    if not chunk_rows:
+        return ""
+
+    parts = [chunk_rows[0]["text"]]
+    for chunk_row in chunk_rows[1:]:
+        text = chunk_row["text"]
+        if overlap > 0 and len(text) > overlap:
+            parts.append(text[overlap:])
+        else:
+            parts.append(text)
+    return "".join(parts)
+
+
+def _analyze_chat_shape(text: str, format_name: str) -> tuple[str | None, int | None, bool]:
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        return None, None, False
+
+    timestamp_role_lines = any(
+        TIMESTAMP_ROLE_LINE_PATTERN.match(line) or CHAT_MESSAGE_PATTERN.match(line)
+        for line in lines
+    )
+    conversation_blocks = sum(
+        1 for line in lines if CONVERSATION_BLOCK_PATTERN.match(line)
+    )
+
+    if conversation_blocks >= 2:
+        return "multiple conversation blocks", conversation_blocks, timestamp_role_lines
+
+    if conversation_blocks == 1 and (
+        timestamp_role_lines or format_name in {"json", "csv", "markdown", "text"}
+    ):
+        return "one conversation", 1, timestamp_role_lines
+
+    if timestamp_role_lines:
+        return "one conversation", 1, True
+
+    return None, None, False
 
 
 def inspect_documents(
@@ -93,6 +147,16 @@ def inspect_documents(
             """,
             (row["path"], preview_limit),
         ).fetchall()
+        all_chunk_rows = conn.execute(
+            """
+            SELECT c.chunk_index, c.text, c.char_count
+            FROM chunks c
+            JOIN documents d ON d.id = c.document_id
+            WHERE d.path = ?
+            ORDER BY c.chunk_index
+            """,
+            (row["path"],),
+        ).fetchall()
         previews: list[ChunkPreview] = []
         for preview_row in preview_rows:
             chunk_index = preview_row["chunk_index"]
@@ -110,6 +174,11 @@ def inspect_documents(
                 )
             )
         format_name, render_mode = get_format_details(Path(row["filename"]))
+        reconstructed_text = _reconstruct_document_text(all_chunk_rows, config.chunk_overlap_chars)
+        chat_shape, conversation_blocks, timestamp_role_lines = _analyze_chat_shape(
+            reconstructed_text,
+            format_name,
+        )
         inspections.append(
             DocumentInspection(
                 path=row["path"],
@@ -130,6 +199,9 @@ def inspect_documents(
                 preview_char_limit=PREVIEW_CHAR_LIMIT,
                 previews_truncated=chunk_count > preview_limit,
                 searchable=searchable,
+                chat_shape=chat_shape,
+                conversation_blocks=conversation_blocks,
+                timestamp_role_lines=timestamp_role_lines,
                 chunk_previews=previews,
             )
         )

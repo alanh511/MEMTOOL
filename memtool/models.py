@@ -90,6 +90,9 @@ class DocumentInspection:
     preview_char_limit: int
     previews_truncated: bool
     searchable: bool
+    chat_shape: str | None
+    conversation_blocks: int | None
+    timestamp_role_lines: bool
     chunk_previews: list[ChunkPreview]
 
 

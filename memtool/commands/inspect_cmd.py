@@ -50,6 +50,14 @@ def inspect_command(
         typer.echo(
             f"Chunking:     size={inspection.chunk_size} overlap={inspection.chunk_overlap}"
         )
+        if inspection.chat_shape is not None:
+            typer.echo(f"Chat Shape:   {inspection.chat_shape}")
+            typer.echo(
+                f"Chat Blocks:  {inspection.conversation_blocks if inspection.conversation_blocks is not None else 'unknown'}"
+            )
+            typer.echo(
+                f"Chat Lines:   {'timestamp/role style lines detected' if inspection.timestamp_role_lines else 'timestamp/role style lines not detected'}"
+            )
         typer.echo(
             f"Preview:      first {inspection.preview_limit} chunk(s), {inspection.preview_char_limit} char(s) each"
         )
