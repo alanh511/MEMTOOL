@@ -59,6 +59,7 @@ These are candidate branches, not promises:
 Current working summary:
 
 - see [V0_2_WORKING_NOTES.md](/C:/Users/alanh/MEMTOOL/V0_2_WORKING_NOTES.md) for the current checkpoint chain and best base tag for future `v0.2` chat/archive work
+- see [V0_2_RELEASE_NOTES.md](/C:/Users/alanh/MEMTOOL/V0_2_RELEASE_NOTES.md) for the higher-level pre-release shape of the current `v0.2` operator line
 
 ## Branching Guidance
 

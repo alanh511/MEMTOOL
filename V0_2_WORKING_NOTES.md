@@ -4,6 +4,8 @@ This file is a working milestone note for the current `v0.2` branch line. It is 
 
 The purpose of this file is to make the current checkpoint chain easier to understand and to give future work a clear base.
 
+For the higher-level pre-release summary, see [V0_2_RELEASE_NOTES.md](/C:/Users/alanh/MEMTOOL/V0_2_RELEASE_NOTES.md).
+
 ## Current Best Base
 
 For future `v0.2` chat/archive work, the current best base is:
@@ -27,6 +29,7 @@ That tag includes the current chat-import, operator-reporting, archive-validatio
 - `v0.2-archive-validation-pass`
 - `v0.2-chat-archive-operator-foundation`
 - `v0.2-conversion-helper-pass`
+- `v0.2-conversion-helper-docs-polish`
 - `v0.2-search-explanation-polish`
 
 Separate experimental branch checkpoint:
@@ -69,8 +72,8 @@ That PDF checkpoint is useful, but it is still experimental and should not be tr
 Reasonable next bounded passes from the current base:
 
 - milestone shaping and release notes polish for the `v0.2` line
-- helper docs and examples polish if real import friction remains
-- cautious search-surface polish if a concrete operator pain point appears
+- cautious operator/docs polish only if a concrete friction point appears
+- release-prep shaping if the current operator line is treated as a broader pre-release foundation
 
 Less urgent and higher-risk directions:
 

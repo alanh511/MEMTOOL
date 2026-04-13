@@ -460,6 +460,7 @@ Chat conversion helpers:
 
 Planning notes for post-`v0.1.0` work live in [ROADMAP.md](/C:/Users/alanh/MEMTOOL/ROADMAP.md).
 The current `v0.2` working milestone summary lives in [V0_2_WORKING_NOTES.md](/C:/Users/alanh/MEMTOOL/V0_2_WORKING_NOTES.md).
+The higher-level `v0.2` pre-release shape lives in [V0_2_RELEASE_NOTES.md](/C:/Users/alanh/MEMTOOL/V0_2_RELEASE_NOTES.md).
 The larger-folder validation checklist lives in [ARCHIVE_VALIDATION.md](/C:/Users/alanh/MEMTOOL/ARCHIVE_VALIDATION.md).
 Chat cleanup helper guidance lives in [CHAT_CONVERSION_HELPERS.md](/C:/Users/alanh/MEMTOOL/CHAT_CONVERSION_HELPERS.md).
 
