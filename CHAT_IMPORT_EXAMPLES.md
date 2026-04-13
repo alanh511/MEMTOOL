@@ -108,3 +108,9 @@ If you have a pasted transcript and want a quick MEMTOOL-ready markdown wrapper,
 ```
 
 That helper does not invent structure. It simply wraps a plain transcript in a consistent, readable markdown shell so it is easier to ingest and inspect.
+
+For messier exports, see [CHAT_CONVERSION_HELPERS.md](/C:/Users/alanh/MEMTOOL/CHAT_CONVERSION_HELPERS.md) for:
+
+- normalizing common timestamp/speaker separator patterns
+- splitting explicit multi-block exports into one-conversation-per-file
+- choosing the smallest helper that gets the archive into a trustworthy shape

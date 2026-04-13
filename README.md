@@ -120,6 +120,7 @@ Recommended operator preparation:
 - export attachments as text placeholders or omit them cleanly rather than mixing in binary blobs
 - prefer readable exports over proprietary app databases
 - use [CHAT_IMPORT_EXAMPLES.md](/C:/Users/alanh/MEMTOOL/CHAT_IMPORT_EXAMPLES.md) as the quick reference for good `.txt`, `.md`, `.json`, and `.csv` chat shapes
+- use [CHAT_CONVERSION_HELPERS.md](/C:/Users/alanh/MEMTOOL/CHAT_CONVERSION_HELPERS.md) when an export is close to useful but still needs a small cleanup step
 
 For chat-like JSON and CSV exports, memtool will render message-shaped records into transcript-style searchable lines such as:
 
@@ -132,6 +133,7 @@ Likewise, chat diagnostics in `inspect` stay conservative: if a transcript shape
 At the folder level, `ingest` also summarizes how many files looked chat-like, how many looked like one conversation versus multiple blocks, and how many stayed generic.
 For chat-shaped files, `search` now also tries to show a more readable chat context line when the hit clearly maps to a timestamp/role-style transcript line or a normalized `message N: ...` line. If the file is not clearly chat-shaped, search stays on the normal snippet path.
 For pasted transcripts, you can also use [scripts/prepare_chat_transcript.ps1](/C:/Users/alanh/MEMTOOL/scripts/prepare_chat_transcript.ps1) to wrap a plain transcript into a consistent markdown export before ingest.
+For messier chat dumps, the local helper scripts in [CHAT_CONVERSION_HELPERS.md](/C:/Users/alanh/MEMTOOL/CHAT_CONVERSION_HELPERS.md) cover small cleanup tasks such as normalizing obvious timestamp/speaker separators and splitting explicit multi-block exports into one conversation per file.
 
 ## Text Rendering Rules
 
@@ -448,9 +450,17 @@ Chat transcript helper:
 .\scripts\prepare_chat_transcript.ps1 -InputPath C:\tmp\raw_chat.txt -OutputPath C:\tmp\chat_export.md -Title "Project Notes"
 ```
 
+Chat conversion helpers:
+
+```powershell
+.\scripts\normalize_chat_transcript.ps1 -InputPath C:\tmp\messy_chat.txt -OutputPath C:\tmp\normalized_chat.md -Title "Normalized Project Notes"
+.\scripts\split_chat_blocks.ps1 -InputPath C:\tmp\combined_chat.txt -OutputDirectory C:\tmp\split_chat -BaseName chat -TitlePrefix "Project Chat"
+```
+
 Planning notes for post-`v0.1.0` work live in [ROADMAP.md](/C:/Users/alanh/MEMTOOL/ROADMAP.md).
 The current `v0.2` working milestone summary lives in [V0_2_WORKING_NOTES.md](/C:/Users/alanh/MEMTOOL/V0_2_WORKING_NOTES.md).
 The larger-folder validation checklist lives in [ARCHIVE_VALIDATION.md](/C:/Users/alanh/MEMTOOL/ARCHIVE_VALIDATION.md).
+Chat cleanup helper guidance lives in [CHAT_CONVERSION_HELPERS.md](/C:/Users/alanh/MEMTOOL/CHAT_CONVERSION_HELPERS.md).
 
 ## Roadmap
 
