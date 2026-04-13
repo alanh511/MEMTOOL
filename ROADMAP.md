@@ -53,6 +53,10 @@ These are candidate branches, not promises:
 - PDF feasibility investigation as an experiment branch
 - better operator reporting polish based on real manual validation
 
+Current working summary:
+
+- see [V0_2_WORKING_NOTES.md](/C:/Users/alanh/MEMTOOL/V0_2_WORKING_NOTES.md) for the current checkpoint chain and best base tag for future `v0.2` chat/archive work
+
 ## Branching Guidance
 
 Recommended pattern:
