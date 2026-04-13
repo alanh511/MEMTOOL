@@ -29,7 +29,7 @@ def search_command(
     typer.echo("memtool search")
     typer.echo(f"Query:               {query}")
     typer.echo(f"Search Mode:         {plan.mode_label}")
-    typer.echo(f"Match Reason:        {plan.match_reason}")
+    typer.echo(f"Match Rules:         {plan.match_reason}")
     if not hits:
         typer.echo("Results: 0 hits.")
         typer.echo("Guidance:            Try fewer terms, a shorter phrase, or `memtool inspect` to review indexed content.")
@@ -37,7 +37,8 @@ def search_command(
         typer.echo("Summary: hits=0.")
         raise typer.Exit(code=0)
 
-    typer.echo("Ordering:            phrase hits, then term density, then bm25")
+    typer.echo(f"Ordering:            {plan.ordering_reason}")
+    typer.echo("Grouping:            hits grouped by file")
     grouped_hits: OrderedDict[str, list] = OrderedDict()
     for hit in hits:
         grouped_hits.setdefault(hit.path, []).append(hit)
@@ -69,7 +70,7 @@ def search_command(
         typer.echo(f"File Hits:           {len(file_hits)}")
         for hit in file_hits:
             typer.echo(f"Chunk:               {hit.chunk_index}")
-            typer.echo(f"Matched By:          {plan.match_reason}")
+            typer.echo(f"Hit Reason:          {plan.match_reason}")
             if hit.chat_context:
                 typer.echo(f"Chat Context:        {hit.chat_context}")
             typer.echo(f"Snippet:             {hit.snippet}")

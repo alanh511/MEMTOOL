@@ -307,11 +307,11 @@ memtool search "banana rocket"
 memtool search "\"rocket zebra\""
 ```
 
-Shows the original query, how memtool interpreted it, why each result matched, match snippets, and a final hit summary.
+Shows the original query, how memtool interpreted it, the current match rules, match snippets, and a final hit summary.
 Unquoted words are treated as required terms. Quoted text is treated as a required phrase when the quotes are balanced.
 For chat-shaped files, search may also show a `Chat Context:` line to make speaker/timestamp context easier to read without changing how the content is stored.
 When multiple hits come from the same file, search groups them under one file heading to reduce repeated path noise in mixed archive folders.
-When multiple exact matches are returned, search orders them by phrase hits first, then term density, then SQLite `bm25` as a tie-breaker so the ordering stays visible and explainable.
+When multiple exact matches are returned, search explains the ordering directly: phrase matches first, then term coverage, then term density, then SQLite `bm25` as a tie-breaker.
 When a search spans a larger mixed archive, search also adds a compact archive-view summary so operators can see hit distribution across directories before reading the grouped file details.
 For empty results it reports `Results: 0 hits.`, gives a short next-step hint, and still exits cleanly.
 

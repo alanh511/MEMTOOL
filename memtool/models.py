@@ -37,10 +37,16 @@ class SearchPlan:
         parts: list[str] = []
         if self.phrases:
             quoted = ", ".join(f'"{phrase}"' for phrase in self.phrases)
-            parts.append(f"phrases={quoted}")
+            label = "required phrase" if len(self.phrases) == 1 else "required phrases"
+            parts.append(f"{label}: {quoted}")
         if self.terms:
-            parts.append(f"terms={', '.join(self.terms)}")
+            label = "required term" if len(self.terms) == 1 else "required terms"
+            parts.append(f"{label}: {', '.join(self.terms)}")
         return "; ".join(parts)
+
+    @property
+    def ordering_reason(self) -> str:
+        return "phrase matches first, then term coverage, then term density, then bm25"
 
 
 @dataclass(slots=True)

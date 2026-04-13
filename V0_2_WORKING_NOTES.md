@@ -27,6 +27,7 @@ That tag includes the current chat-import, operator-reporting, archive-validatio
 - `v0.2-archive-validation-pass`
 - `v0.2-chat-archive-operator-foundation`
 - `v0.2-conversion-helper-pass`
+- `v0.2-search-explanation-polish`
 
 Separate experimental branch checkpoint:
 
@@ -46,6 +47,7 @@ That PDF checkpoint is useful, but it is still experimental and should not be tr
   - phrase hits first
   - then term density
   - then SQLite `bm25` as a tie-breaker
+- clearer search explanation wording for match rules, ordering, and grouped result context
 - operator guidance for preparing chat imports
 - a small helper script for wrapping pasted transcripts into markdown
 - archive-level validation and smoke workflow guidance

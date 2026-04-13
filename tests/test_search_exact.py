@@ -26,12 +26,13 @@ def test_search_returns_visible_match(memtool_env: Path, tmp_path: Path) -> None
     assert "memtool search" in result.stdout
     assert "Query:               banana" in result.stdout
     assert "Search Mode:         all terms" in result.stdout
-    assert "Match Reason:        terms=banana" in result.stdout
-    assert "Ordering:            phrase hits, then term density, then bm25" in result.stdout
+    assert "Match Rules:         required term: banana" in result.stdout
+    assert "Ordering:            phrase matches first, then term coverage, then term density, then bm25" in result.stdout
+    assert "Grouping:            hits grouped by file" in result.stdout
     assert f"File:                {normalize_document_path(file_path)}" in result.stdout
     assert "File Hits:           1" in result.stdout
     assert "Chunk:               0" in result.stdout
-    assert "Matched By:          terms=banana" in result.stdout
+    assert "Hit Reason:          required term: banana" in result.stdout
     assert "[banana]" in result.stdout
     assert "Files Matched:       1" in result.stdout
     assert "Results:             1 hit(s)" in result.stdout
@@ -51,7 +52,7 @@ def test_search_handles_ordinary_punctuation_and_quotes(memtool_env: Path, tmp_p
 
     assert result.exit_code == 0
     assert "Search Mode:         all terms" in result.stdout
-    assert "Match Reason:        terms=banana, rocket" in result.stdout
+    assert "Match Rules:         required terms: banana, rocket" in result.stdout
     assert "[banana]" in result.stdout
     assert "[rocket]" in result.stdout
 
@@ -70,9 +71,9 @@ def test_search_handles_quoted_phrases_as_phrase_matches(memtool_env: Path, tmp_
 
     assert result.exit_code == 0
     assert "Search Mode:         all phrases" in result.stdout
-    assert 'Match Reason:        phrases="rocket zebra"' in result.stdout
+    assert 'Match Rules:         required phrase: "rocket zebra"' in result.stdout
     assert f"File:                {normalize_document_path(file_path)}" in result.stdout
-    assert 'Matched By:          phrases="rocket zebra"' in result.stdout
+    assert 'Hit Reason:          required phrase: "rocket zebra"' in result.stdout
     assert "[rocket] [zebra]" in result.stdout or "[rocket zebra]" in result.stdout
 
 
@@ -91,7 +92,7 @@ def test_search_reports_zero_hits_as_clean_empty_state(memtool_env: Path, tmp_pa
     assert "memtool search" in result.stdout
     assert "Query:               kiwi" in result.stdout
     assert "Search Mode:         all terms" in result.stdout
-    assert "Match Reason:        terms=kiwi" in result.stdout
+    assert "Match Rules:         required term: kiwi" in result.stdout
     assert "Results: 0 hits." in result.stdout
     assert "Guidance:            Try fewer terms, a shorter phrase, or `memtool inspect` to review indexed content." in result.stdout
     assert "Summary: hits=0." in result.stdout
