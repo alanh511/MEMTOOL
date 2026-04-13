@@ -27,6 +27,7 @@ def test_search_returns_visible_match(memtool_env: Path, tmp_path: Path) -> None
     assert "Query:               banana" in result.stdout
     assert "Search Mode:         all terms" in result.stdout
     assert "Match Reason:        terms=banana" in result.stdout
+    assert "Ordering:            phrase hits, then term density, then bm25" in result.stdout
     assert f"File:                {normalize_document_path(file_path)}" in result.stdout
     assert "File Hits:           1" in result.stdout
     assert "Chunk:               0" in result.stdout
@@ -213,3 +214,43 @@ def test_search_groups_mixed_archive_results_by_file(memtool_env: Path, tmp_path
     assert f"File:                {normalize_document_path(note_path)}" in result.stdout
     assert "Chat Context:" in result.stdout
     assert "Files Matched:       2" in result.stdout
+
+
+def test_search_orders_denser_exact_matches_before_looser_matches(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    dense_path = source_dir / "dense.txt"
+    loose_path = source_dir / "loose.txt"
+    dense_path.write_text("banana rocket banana rocket zebra", encoding="utf-8")
+    loose_path.write_text("banana x x x rocket zebra", encoding="utf-8")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["search", "banana rocket"])
+
+    assert result.exit_code == 0
+    dense_index = result.stdout.index(f"File:                {normalize_document_path(dense_path)}")
+    loose_index = result.stdout.index(f"File:                {normalize_document_path(loose_path)}")
+    assert dense_index < loose_index
+
+
+def test_search_orders_repeated_phrase_hits_before_single_phrase_hits(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    phrase_path = source_dir / "phrase.txt"
+    term_path = source_dir / "single.txt"
+    phrase_path.write_text("banana rocket zebra banana rocket", encoding="utf-8")
+    term_path.write_text("banana rocket zebra", encoding="utf-8")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["search", '"banana rocket"'])
+
+    assert result.exit_code == 0
+    phrase_index = result.stdout.index(f"File:                {normalize_document_path(phrase_path)}")
+    term_index = result.stdout.index(f"File:                {normalize_document_path(term_path)}")
+    assert phrase_index < term_index

@@ -49,6 +49,7 @@ These are candidate branches, not promises:
 - search-result quality improvements for chat-shaped files
 - grouped search result presentation for mixed chat archives
 - operator conversion guidance and light sample export helpers for chat imports
+- search ordering and ranking polish for mixed chat archives
 - PDF feasibility investigation as an experiment branch
 - better operator reporting polish based on real manual validation
 

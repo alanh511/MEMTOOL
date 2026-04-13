@@ -37,6 +37,7 @@ def search_command(
         typer.echo("Summary: hits=0.")
         raise typer.Exit(code=0)
 
+    typer.echo("Ordering:            phrase hits, then term density, then bm25")
     grouped_hits: OrderedDict[str, list] = OrderedDict()
     for hit in hits:
         grouped_hits.setdefault(hit.path, []).append(hit)
