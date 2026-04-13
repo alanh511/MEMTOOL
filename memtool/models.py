@@ -68,6 +68,9 @@ class IndexingResult:
     limit_applied: bool
     limit_reason: str
     file_size_bytes: int
+    chat_shape: str | None
+    conversation_blocks: int | None
+    timestamp_role_lines: bool
 
 
 @dataclass(slots=True)

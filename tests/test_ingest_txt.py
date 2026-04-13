@@ -14,6 +14,8 @@ import memtool.inspect as inspect_mod
 from memtool.db import connect
 from memtool.paths import get_db_path
 
+FIXTURE_DIR = Path(__file__).parent / "fixtures" / "formats"
+
 
 def test_ingest_txt_indexes_and_skips_unchanged_file(memtool_env: Path, tmp_path: Path) -> None:
     runner = CliRunner()
@@ -27,7 +29,7 @@ def test_ingest_txt_indexes_and_skips_unchanged_file(memtool_env: Path, tmp_path
     first_result = runner.invoke(app, ["ingest", str(source_dir)])
     assert first_result.exit_code == 0
     assert "INDEXED" in first_result.stdout
-    assert "(format=text, chunks=1, chars=19, chunking=800/120)" in first_result.stdout
+    assert "(format=text, chunks=1, chars=19, chunking=800/120, shape=generic, lines=no timestamp/role)" in first_result.stdout
     assert "Files seen: 1" in first_result.stdout
     assert "Indexed:    1" in first_result.stdout
     assert "Chunks:     1" in first_result.stdout
@@ -35,12 +37,14 @@ def test_ingest_txt_indexes_and_skips_unchanged_file(memtool_env: Path, tmp_path
     assert "Chunking:   size=800 overlap=120" in first_result.stdout
     assert "Limits:     file_size<=1000000 bytes rendered<=100000 chars" in first_result.stdout
     assert "Warnings:   0 large file(s)" in first_result.stdout
+    assert "Chat:       0 chat-like file(s)" in first_result.stdout
+    assert "Convos:     0 one conversation, 0 multi-block, 1 generic" in first_result.stdout
     assert "Summary: 1 file(s), 1 indexed, 0 updated, 0 skipped, 0 failed." in first_result.stdout
 
     second_result = runner.invoke(app, ["ingest", str(source_dir)])
     assert second_result.exit_code == 0
     assert "SKIPPED" in second_result.stdout
-    assert "(unchanged hash, format=text, chunks=1, chars=19, chunking=800/120)" in second_result.stdout
+    assert "(unchanged hash, format=text, chunks=1, chars=19, chunking=800/120, shape=generic, lines=no timestamp/role)" in second_result.stdout
     assert "Skipped:    1" in second_result.stdout
     assert "Failed:     0" in second_result.stdout
 
@@ -211,3 +215,42 @@ def test_ingest_reports_partial_render_when_render_limit_applies(
     doctor_result = runner.invoke(app, ["doctor"])
     assert doctor_result.exit_code == 0
     assert "Limits:       file_size<=1000000 bytes rendered<=6 chars" in doctor_result.stdout
+
+
+def test_ingest_reports_mixed_chat_archive_shapes(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "archive"
+    source_dir.mkdir()
+    (source_dir / "chat.md").write_text(
+        (FIXTURE_DIR / "markdown_chat.md").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (source_dir / "chat.json").write_text(
+        (FIXTURE_DIR / "json_chat_messages.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (source_dir / "chat.csv").write_text(
+        (FIXTURE_DIR / "csv_chat_messages.csv").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (source_dir / "multi.txt").write_text(
+        (FIXTURE_DIR / "text_chat_multi_block.txt").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (source_dir / "notes.txt").write_text("banana rocket zebra", encoding="utf-8")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+
+    result = runner.invoke(app, ["ingest", str(source_dir)])
+
+    assert result.exit_code == 0
+    assert "chat.md" in result.stdout
+    assert "shape=chat-like/one conversation" in result.stdout
+    assert "chat.json" in result.stdout
+    assert "chat.csv" in result.stdout
+    assert "multi.txt" in result.stdout
+    assert "shape=chat-like/multiple blocks (2)" in result.stdout
+    assert "notes.txt" in result.stdout
+    assert "shape=generic" in result.stdout
+    assert "Chat:       4 chat-like file(s)" in result.stdout
+    assert "Convos:     3 one conversation, 1 multi-block, 1 generic" in result.stdout

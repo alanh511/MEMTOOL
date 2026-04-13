@@ -128,6 +128,7 @@ message 1: | timestamp=2026-04-13T09:10:00 | role=user | content=How do I attach
 
 If a JSON or CSV file is not clearly chat-shaped, memtool falls back to the normal generic rendering rules instead of guessing.
 Likewise, chat diagnostics in `inspect` stay conservative: if a transcript shape is ambiguous, memtool does not invent conversation boundaries.
+At the folder level, `ingest` also summarizes how many files looked chat-like, how many looked like one conversation versus multiple blocks, and how many stayed generic.
 
 ## Text Rendering Rules
 
@@ -271,6 +272,7 @@ memtool ingest C:\path\to\folder
 
 Supported v0.1 input types: `.txt`, `.md`, `.json`, `.csv`
 Per-file ingest output includes detected format, chunk count, rendered character count, chunking settings, explicit file/render limits, and warnings for unusually large rendered content.
+For mixed chat archives, ingest also reports conservative shape hints such as `shape=chat-like/one conversation`, `shape=chat-like/multiple blocks`, or `shape=generic`. When timestamp/role-style message lines are detectable, ingest reports that too. If the file shape is ambiguous, memtool keeps the report generic instead of inventing structure.
 Files can be:
 - indexed normally
 - indexed with truncated rendered content when the render cap is reached

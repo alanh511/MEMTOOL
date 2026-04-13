@@ -42,6 +42,10 @@ def ingest_command(
     total_chunks = 0
     total_rendered_chars = 0
     large_files = 0
+    chat_like_files = 0
+    one_conversation_files = 0
+    multi_block_files = 0
+    generic_files = 0
 
     for file_path in files:
         try:
@@ -57,6 +61,24 @@ def ingest_command(
             total_rendered_chars += result.rendered_chars
             limit_note = f", limit={result.limit_reason}" if result.limit_applied else ""
             warning_note = ", warning=large rendered content" if result.large_content else ""
+            if result.chat_shape is None:
+                chat_note = ", shape=generic"
+                generic_files += 1
+            elif result.chat_shape == "one conversation":
+                chat_note = ", shape=chat-like/one conversation"
+                chat_like_files += 1
+                one_conversation_files += 1
+            else:
+                chat_note = (
+                    f", shape=chat-like/multiple blocks ({result.conversation_blocks})"
+                )
+                chat_like_files += 1
+                multi_block_files += 1
+            line_detail = (
+                ", lines=timestamp/role"
+                if result.timestamp_role_lines
+                else ", lines=no timestamp/role"
+            )
             if result.action == "indexed":
                 indexed += 1
                 if result.large_content:
@@ -65,7 +87,7 @@ def ingest_command(
                     f"INDEXED  {file_path} "
                     f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{warning_note}{limit_note})"
+                    f"{warning_note}{chat_note}{line_detail}{limit_note})"
                 )
             elif result.action == "updated":
                 updated += 1
@@ -75,7 +97,7 @@ def ingest_command(
                     f"UPDATED  {file_path} "
                     f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{warning_note}{limit_note})"
+                    f"{warning_note}{chat_note}{line_detail}{limit_note})"
                 )
             elif result.action == "rejected":
                 skipped += 1
@@ -91,7 +113,7 @@ def ingest_command(
                     f"SKIPPED  {file_path} "
                     f"(unchanged hash, format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{warning_note}{limit_note})"
+                    f"{warning_note}{chat_note}{line_detail}{limit_note})"
                 )
         except Exception as exc:
             failed += 1
@@ -145,6 +167,8 @@ def ingest_command(
     typer.echo(f"Chunking:   size={config.chunk_size_chars} overlap={config.chunk_overlap_chars}")
     typer.echo(f"Limits:     file_size<={config.max_file_size_bytes} bytes rendered<={config.max_rendered_chars} chars")
     typer.echo(f"Warnings:   {large_files} large file(s)")
+    typer.echo(f"Chat:       {chat_like_files} chat-like file(s)")
+    typer.echo(f"Convos:     {one_conversation_files} one conversation, {multi_block_files} multi-block, {generic_files} generic")
     typer.echo("")
     typer.echo(
         f"Summary: {len(files)} file(s), {indexed} indexed, {updated} updated, {skipped} skipped, {failed} failed."

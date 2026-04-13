@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 import os
-import re
 import sqlite3
 
+from memtool.chat_diagnostics import analyze_chat_shape
 from memtool.config import AppConfig
 from memtool.chunker import is_large_rendered_content
 from memtool.extractors import get_format_details
@@ -13,18 +13,6 @@ from memtool.paths import normalize_document_path
 
 
 PREVIEW_CHAR_LIMIT = 80
-CHAT_MESSAGE_PATTERN = re.compile(
-    r"^message\s+\d+:\s*\|\s*timestamp=.*\|\s*role=.*\|\s*content=.*$",
-    re.IGNORECASE,
-)
-TIMESTAMP_ROLE_LINE_PATTERN = re.compile(
-    r"^\[\d{4}-\d{2}-\d{2}[^\]]*\]\s*[^:]{1,40}:\s*$",
-    re.IGNORECASE,
-)
-CONVERSATION_BLOCK_PATTERN = re.compile(
-    r"^(?:#\s*)?(?:chat(?:\s+export)?|conversation|thread)(?:\s*[:#-].*)?$",
-    re.IGNORECASE,
-)
 
 
 def _build_preview(text: str, limit: int = PREVIEW_CHAR_LIMIT) -> tuple[str, bool]:
@@ -46,33 +34,6 @@ def _reconstruct_document_text(chunk_rows: list[sqlite3.Row], overlap: int) -> s
         else:
             parts.append(text)
     return "".join(parts)
-
-
-def _analyze_chat_shape(text: str, format_name: str) -> tuple[str | None, int | None, bool]:
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if not lines:
-        return None, None, False
-
-    timestamp_role_lines = any(
-        TIMESTAMP_ROLE_LINE_PATTERN.match(line) or CHAT_MESSAGE_PATTERN.match(line)
-        for line in lines
-    )
-    conversation_blocks = sum(
-        1 for line in lines if CONVERSATION_BLOCK_PATTERN.match(line)
-    )
-
-    if conversation_blocks >= 2:
-        return "multiple conversation blocks", conversation_blocks, timestamp_role_lines
-
-    if conversation_blocks == 1 and (
-        timestamp_role_lines or format_name in {"json", "csv", "markdown", "text"}
-    ):
-        return "one conversation", 1, timestamp_role_lines
-
-    if timestamp_role_lines:
-        return "one conversation", 1, True
-
-    return None, None, False
 
 
 def inspect_documents(
@@ -175,10 +136,7 @@ def inspect_documents(
             )
         format_name, render_mode = get_format_details(Path(row["filename"]))
         reconstructed_text = _reconstruct_document_text(all_chunk_rows, config.chunk_overlap_chars)
-        chat_shape, conversation_blocks, timestamp_role_lines = _analyze_chat_shape(
-            reconstructed_text,
-            format_name,
-        )
+        chat_diagnostics = analyze_chat_shape(reconstructed_text, format_name)
         inspections.append(
             DocumentInspection(
                 path=row["path"],
@@ -199,9 +157,9 @@ def inspect_documents(
                 preview_char_limit=PREVIEW_CHAR_LIMIT,
                 previews_truncated=chunk_count > preview_limit,
                 searchable=searchable,
-                chat_shape=chat_shape,
-                conversation_blocks=conversation_blocks,
-                timestamp_role_lines=timestamp_role_lines,
+                chat_shape=chat_diagnostics.chat_shape,
+                conversation_blocks=chat_diagnostics.conversation_blocks,
+                timestamp_role_lines=chat_diagnostics.timestamp_role_lines,
                 chunk_previews=previews,
             )
         )

@@ -45,6 +45,7 @@ These are candidate branches, not promises:
 - import limits and large-folder behavior beyond the current v0.1 safety caps
 - chat-export normalization and operator prep guidance within existing `.txt`, `.md`, `.json`, and `.csv` support
 - conservative conversation-boundary diagnostics for chat-shaped imports
+- directory-level ingest reporting for mixed chat archives
 - PDF feasibility investigation as an experiment branch
 - better operator reporting polish based on real manual validation
 

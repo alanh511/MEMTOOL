@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 import sqlite3
 
+from memtool.chat_diagnostics import analyze_chat_shape
 from memtool.chunker import chunk_text, is_large_rendered_content
 from memtool.extractors import extract_text_content, get_format_details
 from memtool.hasher import hash_file
@@ -95,6 +96,9 @@ def index_file(
             limit_applied=bool(existing["error_message"]),
             limit_reason=existing["error_message"] or "unchanged hash",
             file_size_bytes=file_size_bytes,
+            chat_shape=None,
+            conversation_blocks=None,
+            timestamp_role_lines=False,
         )
 
     if file_size_bytes > max_file_size_bytes:
@@ -129,10 +133,14 @@ def index_file(
             limit_applied=True,
             limit_reason=limit_reason,
             file_size_bytes=file_size_bytes,
+            chat_shape=None,
+            conversation_blocks=None,
+            timestamp_role_lines=False,
         )
 
     raw_text = extract_text_content(resolved_path)
     normalized = normalize_text(raw_text)
+    chat_diagnostics = analyze_chat_shape(normalized, format_name)
     original_rendered_chars = len(normalized)
     limit_reason = ""
     status = "indexed"
@@ -189,4 +197,7 @@ def index_file(
         limit_applied=bool(limit_reason),
         limit_reason=limit_reason,
         file_size_bytes=file_size_bytes,
+        chat_shape=chat_diagnostics.chat_shape,
+        conversation_blocks=chat_diagnostics.conversation_blocks,
+        timestamp_role_lines=chat_diagnostics.timestamp_role_lines,
     )
