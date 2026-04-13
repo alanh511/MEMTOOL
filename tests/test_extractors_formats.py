@@ -78,6 +78,24 @@ def test_markdown_empty_fixture_indexes_without_creating_false_hits(
     assert "Results: 0 hits." in search_result.stdout
 
 
+def test_markdown_chat_fixture_stays_searchable_as_readable_transcript_text(
+    memtool_env: Path,
+    tmp_path: Path,
+) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    _copy_fixture(tmp_path, "markdown_chat.md", "chat.md")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    result = runner.invoke(app, ["search", "\"older data\""])
+
+    assert result.exit_code == 0
+    assert "chat.md" in result.stdout
+    assert "all phrases" in result.stdout.lower()
+
+
 def test_json_fixture_flattens_keys_and_values_for_search(
     memtool_env: Path,
     tmp_path: Path,
@@ -123,6 +141,31 @@ def test_json_fixture_handles_nested_paths_arrays_booleans_and_nulls(
     assert "summary" in null_result.stdout.lower()
 
 
+def test_json_chat_fixture_renders_message_arrays_into_searchable_transcript_lines(
+    memtool_env: Path,
+    tmp_path: Path,
+) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    _copy_fixture(tmp_path, "json_chat_messages.json", "chat.json")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    search_result = runner.invoke(app, ["search", "memtool.db"])
+    role_result = runner.invoke(app, ["search", "assistant"])
+    inspect_result = runner.invoke(app, ["inspect", str(source_dir / "chat.json")])
+
+    assert search_result.exit_code == 0
+    assert role_result.exit_code == 0
+    assert "chat.json" in search_result.stdout
+    assert "chat.json" in role_result.stdout
+    assert "[memtool].db" in search_result.stdout.lower() or "memtool.db" in search_result.stdout.lower()
+    assert inspect_result.exit_code == 0
+    assert "render mode:" in inspect_result.stdout.lower()
+    assert "rendered:" in inspect_result.stdout.lower()
+
+
 def test_csv_fixture_renders_predictable_searchable_rows(
     memtool_env: Path,
     tmp_path: Path,
@@ -163,6 +206,31 @@ def test_csv_fixture_handles_quoted_commas_and_embedded_newlines(
     assert "[banana]" in title_result.stdout.lower()
     assert notes_result.exit_code == 0
     assert "[second]" in notes_result.stdout.lower()
+
+
+def test_csv_chat_fixture_renders_message_rows_with_role_timestamp_and_content(
+    memtool_env: Path,
+    tmp_path: Path,
+) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    _copy_fixture(tmp_path, "csv_chat_messages.csv", "chat.csv")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    search_result = runner.invoke(app, ["search", "kiwi"])
+    role_result = runner.invoke(app, ["search", "assistant"])
+    inspect_result = runner.invoke(app, ["inspect", str(source_dir / "chat.csv")])
+
+    assert search_result.exit_code == 0
+    assert role_result.exit_code == 0
+    assert "chat.csv" in search_result.stdout
+    assert "chat.csv" in role_result.stdout
+    assert "[kiwi]" in search_result.stdout.lower()
+    assert inspect_result.exit_code == 0
+    assert "columns: timestamp | role | content" in inspect_result.stdout.lower()
+    assert "render mode:" in inspect_result.stdout.lower()
 
 
 def test_csv_fixtures_without_clean_unique_headers_use_generated_columns(

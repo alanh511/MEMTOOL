@@ -43,6 +43,7 @@ These are candidate branches, not promises:
 
 - search ranking and snippet tuning
 - import limits and large-folder behavior beyond the current v0.1 safety caps
+- chat-export normalization and operator prep guidance within existing `.txt`, `.md`, `.json`, and `.csv` support
 - PDF feasibility investigation as an experiment branch
 - better operator reporting polish based on real manual validation
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from memtool.extractors.csv_extractor import extract_csv_file
 from memtool.extractors.json_extractor import extract_json_file
 from memtool.extractors.md_extractor import extract_markdown_file
-from memtool.extractors.txt_extractor import decode_text_file
+from memtool.extractors.txt_extractor import decode_text_file, extract_text_file
 
 
 def test_decode_text_file_strips_utf8_bom(tmp_path: Path) -> None:
@@ -54,6 +54,15 @@ def test_json_extractor_renders_nested_paths_distinctly_from_fixture() -> None:
     assert "chapters[1].name: Zebra Notes" in text
 
 
+def test_json_extractor_renders_chat_like_message_arrays_as_transcript_lines() -> None:
+    path = _fixture_path("json_chat_messages.json")
+
+    text = extract_json_file(path)
+
+    assert "message 1: | timestamp=2026-04-13T09:10:00 | role=user | content=How do I attach the older data to memtool?" in text
+    assert "message 2: | timestamp=2026-04-13T09:11:00 | role=assistant | content=Point memtool at the old state folder or old memtool.db." in text
+
+
 def test_csv_extractor_handles_headers_quotes_and_blank_rows_from_fixture() -> None:
     path = _fixture_path("csv_quoted.csv")
 
@@ -74,6 +83,16 @@ def test_csv_extractor_uses_generated_columns_without_unique_headers_from_fixtur
     assert "row 2: col1=banana | col2=rocket" in text
 
 
+def test_csv_extractor_renders_chat_like_rows_as_message_lines() -> None:
+    path = _fixture_path("csv_chat_messages.csv")
+
+    text = extract_csv_file(path)
+
+    assert "columns: timestamp | role | content" in text
+    assert "message 1: | timestamp=2026-04-13 09:10 | role=user | content=How do I attach the older data to memtool?" in text
+    assert "message 3: | timestamp=2026-04-13 09:12 | role=user | content=What about kiwi search after import?" in text
+
+
 def test_markdown_extractor_preserves_readable_source_text_from_fixture() -> None:
     path = _fixture_path("markdown_code_links.md")
 
@@ -82,3 +101,12 @@ def test_markdown_extractor_preserves_readable_source_text_from_fixture() -> Non
     assert "# Intro" in text
     assert "banana-tool" in text
     assert "rocket_value = True" in text
+
+
+def test_text_extractor_preserves_plain_chat_transcript_lines_from_fixture() -> None:
+    path = _fixture_path("text_chat.txt")
+
+    text = extract_text_file(path)
+
+    assert "[2026-04-13 09:10] User:" in text
+    assert "What about kiwi search after import?" in text

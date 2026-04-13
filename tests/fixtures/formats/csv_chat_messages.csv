@@ -1,0 +1,4 @@
+timestamp,role,content
+2026-04-13 09:10,user,How do I attach the older data to memtool?
+2026-04-13 09:11,assistant,Point memtool at the old state folder or old memtool.db.
+2026-04-13 09:12,user,What about kiwi search after import?

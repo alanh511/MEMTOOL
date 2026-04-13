@@ -11,8 +11,8 @@ from memtool.extractors.txt_extractor import extract_text_file
 FORMAT_DETAILS = {
     ".txt": ("text", "decoded plain text"),
     ".md": ("markdown", "readable source text"),
-    ".json": ("json", "flattened path/value lines"),
-    ".csv": ("csv", "rendered searchable rows"),
+    ".json": ("json", "flattened path/value lines or chat-style message lines"),
+    ".csv": ("csv", "rendered searchable rows or chat-style message rows"),
 }
 
 

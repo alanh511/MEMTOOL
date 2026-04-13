@@ -1,0 +1,17 @@
+[
+  {
+    "timestamp": "2026-04-13T09:10:00",
+    "role": "user",
+    "content": "How do I attach the older data to memtool?"
+  },
+  {
+    "timestamp": "2026-04-13T09:11:00",
+    "role": "assistant",
+    "content": "Point memtool at the old state folder or old memtool.db."
+  },
+  {
+    "timestamp": "2026-04-13T09:12:00",
+    "role": "user",
+    "content": "What about banana search after import?"
+  }
+]

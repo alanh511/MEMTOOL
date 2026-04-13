@@ -93,12 +93,40 @@ Format behavior:
 - markdown stays readable and searchable as text
 - json is flattened into simple `path: value` lines
 - csv is rendered as predictable searchable rows
+- chat-like JSON arrays and CSV rows with message fields are rendered into readable transcript-style message lines when that can be done safely
 
 CSV notes:
 
 - quoted commas and embedded newlines are normalized into searchable row text
 - blank rows are skipped
 - if the first row is not a clean unique header row, memtool uses generated column names such as `col1`, `col2`
+
+## Chat Import Guidance
+
+memtool does not have a separate chat database or chat-only schema in v0.2 work. The safe path is still to ingest exported chats through the existing text formats that memtool already supports.
+
+Recommended shapes:
+
+- `.md`: one transcript per file with visible speaker and timestamp lines
+- `.txt`: one transcript per file with readable speaker/timestamp markers
+- `.json`: arrays of message objects with fields such as `timestamp`, `role`, and `content`
+- `.csv`: one message per row with headers such as `timestamp`, `role`, and `content`
+
+Recommended operator preparation:
+
+- keep one conversation or thread per file when possible
+- preserve speaker names or roles
+- preserve timestamps when available
+- export attachments as text placeholders or omit them cleanly rather than mixing in binary blobs
+- prefer readable exports over proprietary app databases
+
+For chat-like JSON and CSV exports, memtool will render message-shaped records into transcript-style searchable lines such as:
+
+```text
+message 1: | timestamp=2026-04-13T09:10:00 | role=user | content=How do I attach the older data?
+```
+
+If a JSON or CSV file is not clearly chat-shaped, memtool falls back to the normal generic rendering rules instead of guessing.
 
 ## Text Rendering Rules
 
@@ -117,6 +145,7 @@ These rendering rules are part of the regression surface for the current text-fo
 - array items use index notation such as `chapters[0].name`
 - booleans render as `true` or `false`
 - null renders as `null`
+- when a top-level JSON array is clearly message-shaped, memtool renders one transcript-style line per message using fields such as `timestamp`, `role`, and `content`
 
 ### CSV row rendering
 
@@ -125,6 +154,7 @@ These rendering rules are part of the regression surface for the current text-fo
 - missing or duplicate headers fall back to generated names such as `col1`, `col2`
 - quoted commas and embedded newlines are normalized into single-line searchable cells
 - blank rows are skipped and rendered row numbers stay contiguous
+- when CSV headers clearly describe chat messages, such as `timestamp`, `role`, and `content`, memtool renders transcript-style `message N: ...` lines while preserving the header line
 
 ## Install
 
