@@ -48,6 +48,7 @@ These are candidate branches, not promises:
 - directory-level ingest reporting for mixed chat archives
 - search-result quality improvements for chat-shaped files
 - grouped search result presentation for mixed chat archives
+- operator conversion guidance and light sample export helpers for chat imports
 - PDF feasibility investigation as an experiment branch
 - better operator reporting polish based on real manual validation
 

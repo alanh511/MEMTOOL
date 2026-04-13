@@ -119,6 +119,7 @@ Recommended operator preparation:
 - preserve timestamps when available
 - export attachments as text placeholders or omit them cleanly rather than mixing in binary blobs
 - prefer readable exports over proprietary app databases
+- use [CHAT_IMPORT_EXAMPLES.md](/C:/Users/alanh/MEMTOOL/CHAT_IMPORT_EXAMPLES.md) as the quick reference for good `.txt`, `.md`, `.json`, and `.csv` chat shapes
 
 For chat-like JSON and CSV exports, memtool will render message-shaped records into transcript-style searchable lines such as:
 
@@ -130,6 +131,7 @@ If a JSON or CSV file is not clearly chat-shaped, memtool falls back to the norm
 Likewise, chat diagnostics in `inspect` stay conservative: if a transcript shape is ambiguous, memtool does not invent conversation boundaries.
 At the folder level, `ingest` also summarizes how many files looked chat-like, how many looked like one conversation versus multiple blocks, and how many stayed generic.
 For chat-shaped files, `search` now also tries to show a more readable chat context line when the hit clearly maps to a timestamp/role-style transcript line or a normalized `message N: ...` line. If the file is not clearly chat-shaped, search stays on the normal snippet path.
+For pasted transcripts, you can also use [scripts/prepare_chat_transcript.ps1](/C:/Users/alanh/MEMTOOL/scripts/prepare_chat_transcript.ps1) to wrap a plain transcript into a consistent markdown export before ingest.
 
 ## Text Rendering Rules
 
@@ -427,6 +429,12 @@ Operator smoke check:
 
 ```powershell
 .\scripts\operator_smoke.ps1 -TargetFolder C:\tmp\memtest -SearchQuery banana
+```
+
+Chat transcript helper:
+
+```powershell
+.\scripts\prepare_chat_transcript.ps1 -InputPath C:\tmp\raw_chat.txt -OutputPath C:\tmp\chat_export.md -Title "Project Notes"
 ```
 
 Planning notes for post-`v0.1.0` work live in [ROADMAP.md](/C:/Users/alanh/MEMTOOL/ROADMAP.md).
