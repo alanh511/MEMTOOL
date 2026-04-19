@@ -23,6 +23,7 @@ logs/
 cache/
 data/
 vectors/
+.codex-temp/
 
 # IDE
 .vscode/
