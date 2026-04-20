@@ -7,7 +7,11 @@ param(
 
     [string]$InspectTarget = "",
 
-    [switch]$ArchiveMode
+    [switch]$ArchiveMode,
+
+    [switch]$PdfMode,
+
+    [string]$PdfCompareTarget = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -24,6 +28,19 @@ $resolvedInspect = if ($InspectTarget) {
     (Resolve-Path -LiteralPath $InspectTarget).Path
 } else {
     $resolvedTarget
+}
+
+$resolvedPdfCompare = if ($PdfCompareTarget) {
+    if (-not (Test-Path -LiteralPath $PdfCompareTarget)) {
+        throw "PDF compare target does not exist: $PdfCompareTarget"
+    }
+    $candidate = (Resolve-Path -LiteralPath $PdfCompareTarget).Path
+    if ([System.IO.Path]::GetExtension($candidate).ToLowerInvariant() -ne ".pdf") {
+        throw "PDF compare target must be a .pdf file: $PdfCompareTarget"
+    }
+    $candidate
+} else {
+    ""
 }
 
 $queries = @($SearchQuery) + $ExtraSearchQueries | Where-Object { $_ -and $_.Trim() }
@@ -67,11 +84,23 @@ if (-not $ArchiveMode) {
     Invoke-MemtoolStep -Arguments @("doctor")
 }
 
+if ($PdfMode -and $resolvedPdfCompare) {
+    Invoke-MemtoolStep -Arguments @("pdf-compare", $resolvedPdfCompare)
+}
+
 Invoke-MemtoolStep -Arguments @("verify")
 
 Write-Host ""
 if ($ArchiveMode) {
-    Write-Host "Archive smoke check complete."
+    if ($PdfMode -and $resolvedPdfCompare) {
+        Write-Host "Archive + PDF smoke check complete."
+    } else {
+        Write-Host "Archive smoke check complete."
+    }
 } else {
-    Write-Host "Smoke check complete."
+    if ($PdfMode -and $resolvedPdfCompare) {
+        Write-Host "Smoke + PDF compare check complete."
+    } else {
+        Write-Host "Smoke check complete."
+    }
 }

@@ -47,6 +47,7 @@ def get_doctor_report() -> dict[str, object]:
                         WHEN lower(filename) LIKE '%.md' THEN '.md'
                         WHEN lower(filename) LIKE '%.json' THEN '.json'
                         WHEN lower(filename) LIKE '%.csv' THEN '.csv'
+                        WHEN lower(filename) LIKE '%.pdf' THEN '.pdf'
                         ELSE 'other'
                     END AS format_name,
                     COUNT(*) AS count

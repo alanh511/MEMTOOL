@@ -13,6 +13,7 @@ from memtool.cli import app
         (["status", "--help"], "Show current document, chunk, and error counts."),
         (["search", "--help"], "Run exact search against indexed chunks."),
         (["inspect", "--help"], "Inspect indexed state for a file or directory."),
+        (["pdf-compare", "--help"], "Compare the ordinary PDF path against the optional pymupdf4llm challenger."),
         (["doctor", "--help"], "Show resolved local state wiring and schema health."),
         (["verify", "--help"], "Check documents, chunks, and FTS state for integrity mismatches."),
         (["repair", "--help"], "Repair restorable index mismatches and rebuild derived FTS state."),

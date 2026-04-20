@@ -26,7 +26,7 @@ def test_doctor_reports_paths_and_uninitialized_state(memtool_env: Path) -> None
     assert "Chunk Warn:   rendered >= 3200 char(s)" in result.stdout
     assert "Limits:       file_size<=1000000 bytes rendered<=100000 chars" in result.stdout
     assert "Preview:      first 5 chunk(s), 80 char(s) each" in result.stdout
-    assert "Formats:      .txt, .md, .json, .csv" in result.stdout
+    assert "Formats:      .txt, .md, .json, .csv, .pdf" in result.stdout
     assert "Documents:    0" in result.stdout
     assert "Last Ingest:  none" in result.stdout
     assert "Summary: initialized=no, trigger_health=degraded, documents=0, chunks=0, errors=0." in result.stdout

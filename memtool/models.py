@@ -78,6 +78,11 @@ class IndexingResult:
     chat_shape: str | None
     conversation_blocks: int | None
     timestamp_role_lines: bool
+    extraction_label: str | None
+    extraction_detail: str | None
+    weak_extraction: bool
+    route_label: str | None
+    route_detail: str | None
 
 
 @dataclass(slots=True)
@@ -103,6 +108,11 @@ class DocumentInspection:
     chat_shape: str | None
     conversation_blocks: int | None
     timestamp_role_lines: bool
+    extraction_label: str | None
+    extraction_detail: str | None
+    weak_extraction: bool
+    route_label: str | None
+    route_detail: str | None
     chunk_previews: list[ChunkPreview]
 
 

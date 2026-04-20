@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -10,7 +11,37 @@ from memtool.command_utils import ensure_initialized_or_exit, resolve_db_path_or
 from memtool.config import AppConfig
 from memtool.db import connect
 from memtool.indexer import index_file
+from memtool.paths import normalize_document_path
 from memtool.scanner import scan_files
+
+
+def _prune_missing_documents(
+    conn,
+    *,
+    target: Path,
+    supported_extensions: tuple[str, ...],
+) -> int:
+    normalized_target = normalize_document_path(target)
+    removed = 0
+
+    rows = conn.execute("SELECT id, path FROM documents").fetchall()
+    for row in rows:
+        document_path = row["path"]
+        if Path(document_path).suffix.lower() not in supported_extensions:
+            continue
+        try:
+            if os.path.commonpath([normalized_target, document_path]) != normalized_target:
+                continue
+        except ValueError:
+            continue
+        if Path(document_path).exists():
+            continue
+        conn.execute("DELETE FROM documents WHERE id = ?", (row["id"],))
+        removed += 1
+
+    if removed:
+        conn.commit()
+    return removed
 
 
 def ingest_command(
@@ -34,6 +65,11 @@ def ingest_command(
     run_id = run_cursor.lastrowid
 
     files = scan_files(target, config.supported_extensions)
+    _prune_missing_documents(
+        conn,
+        target=target.resolve(strict=True),
+        supported_extensions=config.supported_extensions,
+    )
 
     indexed = 0
     updated = 0
@@ -63,6 +99,16 @@ def ingest_command(
             format_counts[result.format_name] = format_counts.get(result.format_name, 0) + 1
             limit_note = f", limit={result.limit_reason}" if result.limit_applied else ""
             warning_note = ", warning=large rendered content" if result.large_content else ""
+            extract_note = (
+                f", pdf={result.extraction_label}"
+                if result.extraction_label is not None
+                else ""
+            )
+            route_note = (
+                f", route={result.route_label}"
+                if result.route_label is not None
+                else ""
+            )
             if result.chat_shape is None:
                 chat_note = ", shape=generic"
                 generic_files += 1
@@ -89,7 +135,7 @@ def ingest_command(
                     f"INDEXED  {file_path} "
                     f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{warning_note}{chat_note}{line_detail}{limit_note})"
+                    f"{warning_note}{chat_note}{line_detail}{extract_note}{route_note}{limit_note})"
                 )
             elif result.action == "updated":
                 updated += 1
@@ -99,7 +145,7 @@ def ingest_command(
                     f"UPDATED  {file_path} "
                     f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{warning_note}{chat_note}{line_detail}{limit_note})"
+                    f"{warning_note}{chat_note}{line_detail}{extract_note}{route_note}{limit_note})"
                 )
             elif result.action == "rejected":
                 skipped += 1
@@ -115,7 +161,7 @@ def ingest_command(
                     f"SKIPPED  {file_path} "
                     f"(unchanged hash, format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{warning_note}{chat_note}{line_detail}{limit_note})"
+                    f"{warning_note}{chat_note}{line_detail}{extract_note}{route_note}{limit_note})"
                 )
         except Exception as exc:
             failed += 1

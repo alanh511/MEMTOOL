@@ -6,6 +6,7 @@ from memtool.commands.doctor_cmd import doctor_command
 from memtool.commands.ingest_cmd import ingest_command
 from memtool.commands.inspect_cmd import inspect_command
 from memtool.commands.init_cmd import init_command
+from memtool.commands.pdf_compare_cmd import pdf_compare_command
 from memtool.commands.repair_cmd import repair_command
 from memtool.commands.reindex_cmd import reindex_command
 from memtool.commands.reset_cmd import reset_command
@@ -20,6 +21,7 @@ app.command("ingest", help="Index supported files from a directory.")(ingest_com
 app.command("status", help="Show current document, chunk, and error counts.")(status_command)
 app.command("search", help="Run exact search against indexed chunks.")(search_command)
 app.command("inspect", help="Inspect indexed state for a file or directory.")(inspect_command)
+app.command("pdf-compare", help="Compare the ordinary PDF path against the optional pymupdf4llm challenger.")(pdf_compare_command)
 app.command("doctor", help="Show resolved local state wiring and schema health.")(doctor_command)
 app.command("verify", help="Check documents, chunks, and FTS state for integrity mismatches.")(verify_command)
 app.command("repair", help="Repair restorable index mismatches and rebuild derived FTS state.")(repair_command)

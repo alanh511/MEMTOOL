@@ -6,7 +6,7 @@ import sqlite3
 
 from memtool.chat_diagnostics import analyze_chat_shape
 from memtool.chunker import chunk_text, is_large_rendered_content
-from memtool.extractors import extract_text_content, get_format_details
+from memtool.extractors import extract_pdf_details, extract_text_content, get_format_details
 from memtool.hasher import hash_file
 from memtool.models import IndexingResult
 from memtool.normalizer import normalize_text
@@ -99,6 +99,11 @@ def index_file(
             chat_shape=None,
             conversation_blocks=None,
             timestamp_role_lines=False,
+            extraction_label=None,
+            extraction_detail=None,
+            weak_extraction=False,
+            route_label=None,
+            route_detail=None,
         )
 
     if file_size_bytes > max_file_size_bytes:
@@ -136,9 +141,28 @@ def index_file(
             chat_shape=None,
             conversation_blocks=None,
             timestamp_role_lines=False,
+            extraction_label=None,
+            extraction_detail=None,
+            weak_extraction=False,
+            route_label=None,
+            route_detail=None,
         )
 
-    raw_text = extract_text_content(resolved_path)
+    extraction_label = None
+    extraction_detail = None
+    weak_extraction = False
+    route_label = None
+    route_detail = None
+    if format_name == "pdf":
+        pdf_details = extract_pdf_details(resolved_path)
+        raw_text = pdf_details.text
+        extraction_label = pdf_details.diagnostic_label
+        extraction_detail = pdf_details.diagnostic_detail
+        weak_extraction = pdf_details.weak_extraction
+        route_label = pdf_details.route_label
+        route_detail = pdf_details.route_detail
+    else:
+        raw_text = extract_text_content(resolved_path)
     normalized = normalize_text(raw_text)
     chat_diagnostics = analyze_chat_shape(normalized, format_name)
     original_rendered_chars = len(normalized)
@@ -200,4 +224,9 @@ def index_file(
         chat_shape=chat_diagnostics.chat_shape,
         conversation_blocks=chat_diagnostics.conversation_blocks,
         timestamp_role_lines=chat_diagnostics.timestamp_role_lines,
+        extraction_label=extraction_label,
+        extraction_detail=extraction_detail,
+        weak_extraction=weak_extraction,
+        route_label=route_label,
+        route_detail=route_detail,
     )

@@ -7,7 +7,7 @@ import sqlite3
 from memtool.chat_diagnostics import analyze_chat_shape
 from memtool.config import AppConfig
 from memtool.chunker import is_large_rendered_content
-from memtool.extractors import get_format_details
+from memtool.extractors import extract_pdf_details, get_format_details
 from memtool.models import ChunkPreview, DocumentInspection
 from memtool.paths import normalize_document_path
 
@@ -137,6 +137,18 @@ def inspect_documents(
         format_name, render_mode = get_format_details(Path(row["filename"]))
         reconstructed_text = _reconstruct_document_text(all_chunk_rows, config.chunk_overlap_chars)
         chat_diagnostics = analyze_chat_shape(reconstructed_text, format_name)
+        extraction_label = None
+        extraction_detail = None
+        weak_extraction = False
+        route_label = None
+        route_detail = None
+        if format_name == "pdf":
+            pdf_details = extract_pdf_details(Path(row["path"]))
+            extraction_label = pdf_details.diagnostic_label
+            extraction_detail = pdf_details.diagnostic_detail
+            weak_extraction = pdf_details.weak_extraction
+            route_label = pdf_details.route_label
+            route_detail = pdf_details.route_detail
         inspections.append(
             DocumentInspection(
                 path=row["path"],
@@ -160,6 +172,11 @@ def inspect_documents(
                 chat_shape=chat_diagnostics.chat_shape,
                 conversation_blocks=chat_diagnostics.conversation_blocks,
                 timestamp_role_lines=chat_diagnostics.timestamp_role_lines,
+                extraction_label=extraction_label,
+                extraction_detail=extraction_detail,
+                weak_extraction=weak_extraction,
+                route_label=route_label,
+                route_detail=route_detail,
                 chunk_previews=previews,
             )
         )

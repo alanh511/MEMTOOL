@@ -20,6 +20,7 @@ This workflow is most useful when the target folder contains a mix of:
 
 - markdown or text chat transcripts
 - JSON or CSV message exports
+- ordinary text PDFs when you want to validate the shipped Path A PDF lane
 - generic notes or documents
 - enough files that per-file output alone stops being the whole story
 
@@ -41,6 +42,19 @@ Choose a folder with:
   -SearchQuery banana `
   -ExtraSearchQueries rocket,project `
   -ArchiveMode
+```
+
+If you also want to validate the shipped PDF lane and compare one PDF against the optional structured challenger:
+
+```powershell
+.\scripts\operator_smoke.ps1 `
+  -TargetFolder C:\tmp\mixed-archive `
+  -SearchQuery banana `
+  -ExtraSearchQueries rocket,project `
+  -InspectTarget C:\tmp\mixed-archive\manual.pdf `
+  -ArchiveMode `
+  -PdfMode `
+  -PdfCompareTarget C:\tmp\mixed-archive\manual.pdf
 ```
 
 ### 3. What to look for
@@ -67,10 +81,16 @@ Choose a folder with:
 
 - the chosen file or folder shows truthful chunk/searchability details
 - chat diagnostics stay conservative
+- for PDFs, `PDF Outcome:` and `PDF Route:` stay believable for the chosen file
 
 `verify`
 
 - integrity stays healthy after ingest
+
+`pdf-compare`
+
+- ordinary `pypdf` output stays separate from the optional `pymupdf4llm` challenger
+- the recommendation does not silently promote the challenger into default ingest
 
 ## Recommended Queries
 
@@ -94,6 +114,7 @@ For more focused validation, point it at:
 
 - one clearly chat-shaped file
 - or one file you know should be generic
+- or one ordinary PDF that should stay on Path A
 
 That helps confirm both sides of the archive mix.
 
@@ -101,7 +122,7 @@ That helps confirm both sides of the archive mix.
 
 - no semantic search
 - no conversation splitting into separate stored documents
-- no PDF handling
+- no automatic PDF parser switching in default ingest
 - no cloud or background processing
 
-This is still the same local SQLite + exact-search tool, just with a stronger archive-scale operator path.
+This is still the same local SQLite + exact-search tool, now with an optional PDF comparison step for operator review.

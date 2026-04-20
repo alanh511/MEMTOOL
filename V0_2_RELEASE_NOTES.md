@@ -28,10 +28,14 @@ That tag is the best current umbrella base for the chat/archive operator line.
   - wrapping pasted transcripts
   - normalizing obvious separator patterns
   - splitting explicit multi-block exports
+- narrow ordinary-PDF Path A support using `pypdf`
+- truthful PDF outcome reporting and route hints in `ingest` and `inspect`
+- optional `memtool pdf-compare` challenger evaluation for `pymupdf4llm`
 
 ## What This Line Still Does Not Include
 
-- PDF support in default ingest
+- complex/scientific/multi-column PDF support as a shipped default ingest claim
+- heavyweight PDF fallback tools in default ingest
 - OCR
 - embeddings
 - semantic search
@@ -64,7 +68,7 @@ Separate experiment:
 
 - `v0.2-pdf-feasibility-round2`
 
-The PDF experiment remains useful, but it is not part of the main operator line.
+That original PDF experiment remains useful as the historical starting point, but the repo now ships a narrow ordinary-PDF Path A lane in the main codebase. The broader structured/fallback PDF story still remains outside the main operator line.
 
 ## Repo Shape
 
@@ -76,14 +80,16 @@ The repo now has three distinct lanes:
 - main forward `v0.2` operator lane:
   - `v0.2-chat-archive-operator-foundation`
   - later bounded passes built on that line
-- experimental lane:
-  - `v0.2-pdf-feasibility-round2`
+- separate PDF lanes:
+  - shipped ordinary Path A in the main repo
+  - `v0.2-pdf-feasibility-round2` as the historical experiment base
+  - separate challenger/fallback directions beyond the shipped ordinary path
 
 ## Most Sensible Next Directions
 
 - pause and treat the current operator line as a strong pre-release foundation
 - do only bounded polish passes from the operator foundation tag
-- reopen PDF only deliberately, not by accident
+- keep deeper structured/fallback PDF work deliberate and separate from default ingest
 
 ## Working Rule
 

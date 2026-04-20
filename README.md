@@ -85,6 +85,7 @@ These rules are part of the v0.1 foundation and are not optional behavior.
 - `.md`
 - `.json`
 - `.csv`
+- `.pdf`
 
 Text decoding for text-based inputs tries `utf-8-sig`, `utf-8`, then `cp1252`.
 
@@ -93,6 +94,7 @@ Format behavior:
 - markdown stays readable and searchable as text
 - json is flattened into simple `path: value` lines
 - csv is rendered as predictable searchable rows
+- pdf uses the ordinary local `pypdf` path with page-labeled extracted text such as `page 1:`
 - chat-like JSON arrays and CSV rows with message fields are rendered into readable transcript-style message lines when that can be done safely
 
 CSV notes:
@@ -100,6 +102,42 @@ CSV notes:
 - quoted commas and embedded newlines are normalized into searchable row text
 - blank rows are skipped
 - if the first row is not a clean unique header row, memtool uses generated column names such as `col1`, `col2`
+
+## PDF Contract
+
+PDF support is intentionally narrow and explicit.
+
+- default PDF ingest is Path A using `pypdf`
+- the shipped claim is ordinary text PDFs, not all PDFs
+- extracted PDF text is stored with visible page anchors such as `page 1:`
+- `ingest` and `inspect` report truthful PDF outcomes:
+  - `ordinary PDF extracted successfully`
+  - `PDF extracted minimal text`
+  - `likely unsupported/harder PDF`
+- `ingest` and `inspect` also report routing hints:
+  - `stay on Path A`
+  - `flag for Path B review`
+  - `flag for Path C only if Path B fails`
+
+Current routing intent:
+
+- Path A: ordinary PDF -> `pypdf`
+- Path B: complex / scientific / multi-column PDF -> `pymupdf4llm`
+- Path C: giant or failed complex PDF -> heavier fallback review only
+
+Useful routing cues include:
+
+- more than about `100-150` pages
+- scientific or reference-heavy text
+- table-heavy or figure-heavy text
+- repeated header/footer-like lines
+- weak or misleading ordinary extraction
+
+Current non-claims:
+
+- complex scientific, multi-column, table-heavy, or scan-like PDFs are not treated as solved by the shipped Path A parser
+- `pymupdf4llm` is available only through `memtool pdf-compare`; it does not change default ingest
+- heavyweight fallback tools are not part of the default ingest path
 
 ## Chat Import Guidance
 

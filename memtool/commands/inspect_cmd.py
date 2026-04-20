@@ -42,6 +42,12 @@ def inspect_command(
         typer.echo(f"Path:         {inspection.path}")
         typer.echo(f"Status:       {inspection.status}")
         typer.echo(f"Status Note:  {inspection.status_detail}")
+        if inspection.extraction_label:
+            typer.echo(f"PDF Outcome:  {inspection.extraction_label}")
+            typer.echo(f"PDF Detail:   {inspection.extraction_detail}")
+        if inspection.route_label:
+            typer.echo(f"PDF Route:    {inspection.route_label}")
+            typer.echo(f"Route Detail: {inspection.route_detail}")
         typer.echo(f"File Hash:    {inspection.file_hash}")
         typer.echo(f"File Size:    {inspection.file_size_bytes} bytes")
         typer.echo(f"Indexed Time: {inspection.indexed_time}")
@@ -64,6 +70,8 @@ def inspect_command(
         typer.echo(
             f"Chunk Note:   {'large rendered content spans multiple chunks' if inspection.large_content else 'rendered content fits normal chunking expectations'}"
         )
+        if inspection.weak_extraction:
+            typer.echo("Extract Note: extracted text is weak; the PDF may be harder than the ordinary PDF path supports")
         if inspection.previews_truncated:
             typer.echo(
                 f"Preview Note: showing first {inspection.preview_limit} of {inspection.chunk_count} chunk(s)"

@@ -142,6 +142,33 @@ def test_changed_file_remains_searchable_under_normalized_identity(
     assert "Results: 0 hits." in banana_result.stdout
 
 
+def test_deleted_file_is_pruned_from_search_and_status(memtool_env: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    file_path = source_dir / "test.txt"
+    file_path.write_text("banana rocket zebra", encoding="utf-8")
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+    assert runner.invoke(app, ["ingest", str(source_dir)]).exit_code == 0
+
+    file_path.unlink()
+    delete_result = runner.invoke(app, ["ingest", str(source_dir)])
+    assert delete_result.exit_code == 0
+    assert "Files seen: 0" in delete_result.stdout
+    assert "Summary: 0 file(s), 0 indexed, 0 updated, 0 skipped, 0 failed." in delete_result.stdout
+
+    search_result = runner.invoke(app, ["search", "banana"])
+    assert search_result.exit_code == 0
+    assert "Results: 0 hits." in search_result.stdout
+
+    status_result = runner.invoke(app, ["status"])
+    assert status_result.exit_code == 0
+    assert "Documents:           0" in status_result.stdout
+    assert "Chunks:              0" in status_result.stdout
+    assert "Errors:              0" in status_result.stdout
+
+
 def test_ingest_rejects_file_that_exceeds_size_limit(
     memtool_env: Path,
     tmp_path: Path,

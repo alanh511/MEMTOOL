@@ -24,11 +24,15 @@ This file freezes the intended meaning of `v0.1.0` and gives future branches a n
   - `.md`
   - `.json`
   - `.csv`
+  - `.pdf` via the ordinary Path A `pypdf` lane
+- truthful ordinary-PDF diagnostics and routing hints
+- separate `memtool pdf-compare` challenger lane for `pymupdf4llm`
 - Windows-aware text decoding with `utf-8-sig`, `utf-8`, then `cp1252`
 
 ## Intentionally Excluded From v0.1.0
 
-- PDF support
+- complex/scientific/multi-column PDF support beyond the narrow ordinary Path A lane
+- heavyweight PDF fallback tools in default ingest
 - embeddings
 - semantic search
 - UI or web surfaces
@@ -53,7 +57,7 @@ These are candidate branches, not promises:
 - larger mixed-archive operator summaries for ingest, doctor, and search
 - archive-level validation and smoke workflows for larger mixed chat archives
 - conversion-helper expansion for messy chat exports within the existing text formats
-- PDF feasibility investigation as an experiment branch
+- deeper PDF routing and structured-document evaluation beyond the current shipped ordinary-PDF lane
 - better operator reporting polish based on real manual validation
 
 Current working summary:

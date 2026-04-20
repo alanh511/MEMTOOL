@@ -8,7 +8,10 @@ This release captures the v0.1 local-first exact-search foundation.
 - stable user-scoped app state paths
 - exact search with readable operator output
 - inspect, doctor, verify, repair, and reindex operator workflows
-- `.txt`, `.md`, `.json`, and `.csv` input support
+- `.txt`, `.md`, `.json`, `.csv`, and ordinary `.pdf` input support
+- ordinary PDF ingest through Path A using `pypdf`
+- truthful PDF outcome reporting and route hints in `ingest` and `inspect`
+- separate `memtool pdf-compare` challenger lane for `pymupdf4llm`
 - fixture-backed regression coverage for text rendering and trust paths
 
 ## Operator workflow
@@ -29,7 +32,8 @@ If integrity mismatches are reported:
 
 ## Not in v0.1
 
-- PDF support
+- complex/scientific/multi-column PDF support as a shipped default claim
+- heavyweight PDF fallback tools in default ingest
 - embeddings
 - semantic search
 - UI

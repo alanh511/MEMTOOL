@@ -36,7 +36,7 @@ Separate experimental branch checkpoint:
 
 - `v0.2-pdf-feasibility-round2`
 
-That PDF checkpoint is useful, but it is still experimental and should not be treated as part of the main chat/archive line.
+That original PDF checkpoint was useful as the starting experiment. The current repo has now shipped a narrow ordinary-PDF Path A lane in the main codebase, but the broader structured/fallback PDF work should still be treated as separate from the main chat/archive line.
 
 ## What The Current v0.2 Chat/Archive Line Includes
 
@@ -58,7 +58,8 @@ That PDF checkpoint is useful, but it is still experimental and should not be tr
 
 ## What This Line Does Not Include Yet
 
-- PDF support in default ingest
+- complex/scientific/multi-column PDF support as a default ingest claim
+- heavyweight PDF fallback tools in default ingest
 - OCR
 - embeddings
 - semantic search
@@ -77,7 +78,7 @@ Reasonable next bounded passes from the current base:
 
 Less urgent and higher-risk directions:
 
-- PDF implementation work beyond the current experiment
+- structured/fallback PDF work beyond the current ordinary Path A lane
 - anything that adds a new storage model or semantic ranking system
 
 ## Working Rule

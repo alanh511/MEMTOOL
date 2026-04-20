@@ -12,6 +12,7 @@ authors = [
   { name = "Alan H" }
 ]
 dependencies = [
+  "pypdf>=5.0.0",
   "typer>=0.12.0",
 ]
 
