@@ -81,7 +81,8 @@ If you also want to validate the shipped PDF lane and compare one PDF against th
 
 - the chosen file or folder shows truthful chunk/searchability details
 - chat diagnostics stay conservative
-- for PDFs, `PDF Outcome:` and `PDF Route:` stay believable for the chosen file
+- for PDFs, `PDF Outcome:`, `PDF Path:`, and `PDF Route:` stay believable for the chosen file
+- for harder PDFs, fallback details should say clearly whether Path C or Path D actually ran or could not be used
 
 `verify`
 
@@ -115,6 +116,7 @@ For more focused validation, point it at:
 - one clearly chat-shaped file
 - or one file you know should be generic
 - or one ordinary PDF that should stay on Path A
+- or one harder PDF that should escalate into Path B or Path C
 
 That helps confirm both sides of the archive mix.
 
@@ -122,7 +124,7 @@ That helps confirm both sides of the archive mix.
 
 - no semantic search
 - no conversation splitting into separate stored documents
-- no automatic PDF parser switching in default ingest
+- no claim that every PDF will succeed through every routed engine on the current machine
 - no cloud or background processing
 
-This is still the same local SQLite + exact-search tool, now with an optional PDF comparison step for operator review.
+This is still the same local SQLite + exact-search tool, now with routed PDF escalation through Path B/Path C/Path D plus an optional PDF comparison step for operator review.

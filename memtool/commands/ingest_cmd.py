@@ -104,6 +104,11 @@ def ingest_command(
                 if result.extraction_label is not None
                 else ""
             )
+            path_note = (
+                f", path={result.path_label}"
+                if result.path_label is not None
+                else ""
+            )
             route_note = (
                 f", route={result.route_label}"
                 if result.route_label is not None
@@ -135,7 +140,7 @@ def ingest_command(
                     f"INDEXED  {file_path} "
                     f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{warning_note}{chat_note}{line_detail}{extract_note}{route_note}{limit_note})"
+                    f"{warning_note}{chat_note}{line_detail}{extract_note}{path_note}{route_note}{limit_note})"
                 )
             elif result.action == "updated":
                 updated += 1
@@ -145,7 +150,7 @@ def ingest_command(
                     f"UPDATED  {file_path} "
                     f"(format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{warning_note}{chat_note}{line_detail}{extract_note}{route_note}{limit_note})"
+                    f"{warning_note}{chat_note}{line_detail}{extract_note}{path_note}{route_note}{limit_note})"
                 )
             elif result.action == "rejected":
                 skipped += 1
@@ -161,7 +166,7 @@ def ingest_command(
                     f"SKIPPED  {file_path} "
                     f"(unchanged hash, format={result.format_name}, chunks={result.chunk_count}, chars={result.rendered_chars}, "
                     f"chunking={result.chunk_size}/{result.chunk_overlap}"
-                    f"{warning_note}{chat_note}{line_detail}{extract_note}{route_note}{limit_note})"
+                    f"{warning_note}{chat_note}{line_detail}{extract_note}{path_note}{route_note}{limit_note})"
                 )
         except Exception as exc:
             failed += 1

@@ -5,7 +5,11 @@ from pathlib import Path
 from memtool.extractors.csv_extractor import extract_csv_file
 from memtool.extractors.json_extractor import extract_json_file
 from memtool.extractors.md_extractor import extract_markdown_file
-from memtool.extractors.pdf_extractor import extract_pdf_details, extract_pdf_file
+from memtool.extractors.pdf_extractor import (
+    extract_pdf_details,
+    extract_pdf_file,
+    extract_pdf_path_a_details,
+)
 from memtool.extractors.txt_extractor import extract_text_file
 
 
@@ -46,6 +50,7 @@ __all__ = [
     "extract_markdown_file",
     "extract_pdf_details",
     "extract_pdf_file",
+    "extract_pdf_path_a_details",
     "extract_text_content",
     "extract_text_file",
     "get_format_details",

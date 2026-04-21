@@ -5,6 +5,12 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
+from memtool.extractors.pdf_challenger import (
+    probe_marker,
+    probe_pymupdf4llm,
+    probe_unstructured,
+)
+
 
 @dataclass(slots=True)
 class PdfExtractionDetails:
@@ -15,6 +21,10 @@ class PdfExtractionDetails:
     diagnostic_label: str
     diagnostic_detail: str
     weak_extraction: bool
+    engine: str
+    render_mode: str
+    path_label: str
+    path_detail: str
     route_label: str
     route_detail: str
 
@@ -130,7 +140,7 @@ def _build_route_hint(
     )
 
 
-def extract_pdf_details(path: Path) -> PdfExtractionDetails:
+def extract_pdf_path_a_details(path: Path) -> PdfExtractionDetails:
     reader = PdfReader(str(path))
     lines: list[str] = []
     extracted_pages = 0
@@ -173,6 +183,10 @@ def extract_pdf_details(path: Path) -> PdfExtractionDetails:
             diagnostic_label="likely unsupported/harder PDF",
             diagnostic_detail="no useful text was extracted from any PDF page",
             weak_extraction=True,
+            engine="pypdf",
+            render_mode="ordinary text PDF pages",
+            path_label="Path A",
+            path_detail="ordinary PDF lane kept the document on the pypdf baseline",
             route_label=route_label,
             route_detail=route_detail,
         )
@@ -194,6 +208,10 @@ def extract_pdf_details(path: Path) -> PdfExtractionDetails:
                 "some PDF pages produced no useful text"
             ),
             weak_extraction=True,
+            engine="pypdf",
+            render_mode="ordinary text PDF pages",
+            path_label="Path A",
+            path_detail="ordinary PDF lane kept the document on the pypdf baseline",
             route_label=route_label,
             route_detail=route_detail,
         )
@@ -215,6 +233,10 @@ def extract_pdf_details(path: Path) -> PdfExtractionDetails:
                 "overall text volume is still low"
             ),
             weak_extraction=True,
+            engine="pypdf",
+            render_mode="ordinary text PDF pages",
+            path_label="Path A",
+            path_detail="ordinary PDF lane kept the document on the pypdf baseline",
             route_label=route_label,
             route_detail=route_detail,
         )
@@ -232,8 +254,130 @@ def extract_pdf_details(path: Path) -> PdfExtractionDetails:
         diagnostic_label="ordinary PDF extracted successfully",
         diagnostic_detail=f"extracted text from {extracted_pages} of {page_count} page(s)",
         weak_extraction=False,
+        engine="pypdf",
+        render_mode="ordinary text PDF pages",
+        path_label="Path A",
+        path_detail="ordinary PDF lane kept the document on the pypdf baseline",
         route_label=route_label,
         route_detail=route_detail,
+    )
+
+
+def extract_pdf_details(path: Path) -> PdfExtractionDetails:
+    ordinary = extract_pdf_path_a_details(path)
+    if ordinary.route_label == "stay on Path A":
+        return ordinary
+
+    challenger = probe_pymupdf4llm(path)
+    heavy_fallback = None
+    deep_fallback = None
+    if challenger.status == "available" and challenger.rendered_chars > 0:
+        weak_extraction = challenger.rendered_chars < max(40, ordinary.page_count * 20)
+        return PdfExtractionDetails(
+            text=challenger.text,
+            page_count=ordinary.page_count,
+            extracted_pages=ordinary.page_count,
+            rendered_chars=challenger.rendered_chars,
+            diagnostic_label="complex PDF extracted through Path B",
+            diagnostic_detail=(
+                f"{ordinary.route_detail}; Path B used pymupdf4llm and returned "
+                f"{challenger.rendered_chars} char(s) of structured text"
+            ),
+            weak_extraction=weak_extraction,
+            engine=challenger.engine,
+            render_mode=challenger.render_mode,
+            path_label="Path B",
+            path_detail="routing cues promoted this PDF into the structured pymupdf4llm ingest lane",
+            route_label=ordinary.route_label,
+            route_detail=ordinary.route_detail,
+        )
+
+    if ordinary.route_label == "flag for Path C only if Path B fails":
+        heavy_fallback = probe_marker(path)
+        if heavy_fallback.status == "available" and heavy_fallback.rendered_chars > 0:
+            weak_extraction = heavy_fallback.rendered_chars < max(
+                40, ordinary.page_count * 20
+            )
+            return PdfExtractionDetails(
+                text=heavy_fallback.text,
+                page_count=ordinary.page_count,
+                extracted_pages=ordinary.page_count,
+                rendered_chars=heavy_fallback.rendered_chars,
+                diagnostic_label="hard PDF extracted through Path C",
+                diagnostic_detail=(
+                    f"{ordinary.route_detail}; Path B could not be used because "
+                    f"{challenger.diagnostic_detail.lower()}; Path C used marker and "
+                    f"returned {heavy_fallback.rendered_chars} char(s) of structured text"
+                ),
+                weak_extraction=weak_extraction,
+                engine=heavy_fallback.engine,
+                render_mode=heavy_fallback.render_mode,
+                path_label="Path C",
+                path_detail="routing cues escalated this PDF into the heavy marker fallback lane after Path B could not be used",
+                route_label=ordinary.route_label,
+                route_detail=ordinary.route_detail,
+            )
+        deep_fallback = probe_unstructured(path)
+        if deep_fallback.status == "available" and deep_fallback.rendered_chars > 0:
+            weak_extraction = deep_fallback.rendered_chars < max(
+                40, ordinary.page_count * 20
+            )
+            return PdfExtractionDetails(
+                text=deep_fallback.text,
+                page_count=ordinary.page_count,
+                extracted_pages=ordinary.page_count,
+                rendered_chars=deep_fallback.rendered_chars,
+                diagnostic_label="hard PDF extracted through Path D",
+                diagnostic_detail=(
+                    f"{ordinary.route_detail}; Path B could not be used because "
+                    f"{challenger.diagnostic_detail.lower()}; Path C could not be used because "
+                    f"{heavy_fallback.diagnostic_detail.lower()}; Path D used unstructured and "
+                    f"returned {deep_fallback.rendered_chars} char(s) of text"
+                ),
+                weak_extraction=weak_extraction,
+                engine=deep_fallback.engine,
+                render_mode=deep_fallback.render_mode,
+                path_label="Path D",
+                path_detail="routing cues escalated this PDF into the unstructured fallback lane after Path B and Path C could not be used",
+                route_label=ordinary.route_label,
+                route_detail=ordinary.route_detail,
+            )
+
+    fallback_label = ordinary.diagnostic_label
+    fallback_detail = ordinary.diagnostic_detail
+    if ordinary.route_label == "flag for Path B review":
+        fallback_label = "Path B unavailable; ordinary path kept"
+        fallback_detail = (
+            f"{ordinary.route_detail}; Path B could not be used because "
+            f"{challenger.diagnostic_detail.lower()}"
+        )
+    elif ordinary.route_label == "flag for Path C only if Path B fails":
+        if heavy_fallback is None:
+            heavy_fallback = probe_marker(path)
+        if deep_fallback is None:
+            deep_fallback = probe_unstructured(path)
+        fallback_label = "Path D unavailable; ordinary path kept"
+        fallback_detail = (
+            f"{ordinary.route_detail}; Path B could not be used because "
+            f"{challenger.diagnostic_detail.lower()}; Path C could not be used because "
+            f"{heavy_fallback.diagnostic_detail.lower()}; Path D could not be used because "
+            f"{deep_fallback.diagnostic_detail.lower()}"
+        )
+
+    return PdfExtractionDetails(
+        text=ordinary.text,
+        page_count=ordinary.page_count,
+        extracted_pages=ordinary.extracted_pages,
+        rendered_chars=ordinary.rendered_chars,
+        diagnostic_label=fallback_label,
+        diagnostic_detail=fallback_detail,
+        weak_extraction=ordinary.weak_extraction,
+        engine=ordinary.engine,
+        render_mode=ordinary.render_mode,
+        path_label="Path A fallback",
+        path_detail="routing suggested escalation, but ingest kept the ordinary pypdf path because Path B was unavailable or unusable",
+        route_label=ordinary.route_label,
+        route_detail=ordinary.route_detail,
     )
 
 

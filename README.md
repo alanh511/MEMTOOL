@@ -123,7 +123,8 @@ Current routing intent:
 
 - Path A: ordinary PDF -> `pypdf`
 - Path B: complex / scientific / multi-column PDF -> `pymupdf4llm`
-- Path C: giant or failed complex PDF -> heavier fallback review only
+- Path C: giant or failed complex PDF -> `marker` heavy fallback when available
+- Path D: giant or failed complex PDF after Path C -> `unstructured` deep fallback when available
 
 Useful routing cues include:
 
@@ -136,8 +137,10 @@ Useful routing cues include:
 Current non-claims:
 
 - complex scientific, multi-column, table-heavy, or scan-like PDFs are not treated as solved by the shipped Path A parser
-- `pymupdf4llm` is available only through `memtool pdf-compare`; it does not change default ingest
-- heavyweight fallback tools are not part of the default ingest path
+- `pymupdf4llm` remains the explicit Path B/`pdf-compare` engine rather than the ordinary default path
+- `marker` is an escalated Path C fallback, not the ordinary default ingest path
+- `unstructured` is an escalated Path D fallback, not the ordinary default ingest path
+- if the local heavy PDF stack is unavailable or broken, memtool reports that truthfully and falls back instead of pretending the hard PDF path worked
 
 ## Chat Import Guidance
 

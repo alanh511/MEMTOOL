@@ -45,9 +45,14 @@ def inspect_command(
         if inspection.extraction_label:
             typer.echo(f"PDF Outcome:  {inspection.extraction_label}")
             typer.echo(f"PDF Detail:   {inspection.extraction_detail}")
+        if inspection.path_label:
+            typer.echo(f"PDF Path:     {inspection.path_label}")
+            typer.echo(f"Path Detail:  {inspection.path_detail}")
         if inspection.route_label:
             typer.echo(f"PDF Route:    {inspection.route_label}")
             typer.echo(f"Route Detail: {inspection.route_detail}")
+        if inspection.extraction_engine:
+            typer.echo(f"PDF Engine:   {inspection.extraction_engine}")
         typer.echo(f"File Hash:    {inspection.file_hash}")
         typer.echo(f"File Size:    {inspection.file_size_bytes} bytes")
         typer.echo(f"Indexed Time: {inspection.indexed_time}")

@@ -81,6 +81,10 @@ class IndexingResult:
     extraction_label: str | None
     extraction_detail: str | None
     weak_extraction: bool
+    extraction_engine: str | None
+    extraction_render_mode: str | None
+    path_label: str | None
+    path_detail: str | None
     route_label: str | None
     route_detail: str | None
 
@@ -111,6 +115,9 @@ class DocumentInspection:
     extraction_label: str | None
     extraction_detail: str | None
     weak_extraction: bool
+    extraction_engine: str | None
+    path_label: str | None
+    path_detail: str | None
     route_label: str | None
     route_detail: str | None
     chunk_previews: list[ChunkPreview]

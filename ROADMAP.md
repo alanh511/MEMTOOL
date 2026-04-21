@@ -26,13 +26,16 @@ This file freezes the intended meaning of `v0.1.0` and gives future branches a n
   - `.csv`
   - `.pdf` via the ordinary Path A `pypdf` lane
 - truthful ordinary-PDF diagnostics and routing hints
+- real routed Path B ingest through `pymupdf4llm`
+- real routed Path C fallback through `marker` when available
+- real routed Path D fallback through `unstructured` when available
 - separate `memtool pdf-compare` challenger lane for `pymupdf4llm`
 - Windows-aware text decoding with `utf-8-sig`, `utf-8`, then `cp1252`
 
 ## Intentionally Excluded From v0.1.0
 
 - complex/scientific/multi-column PDF support beyond the narrow ordinary Path A lane
-- heavyweight PDF fallback tools in default ingest
+- heavyweight PDF parsing as the ordinary default path for all PDFs
 - embeddings
 - semantic search
 - UI or web surfaces

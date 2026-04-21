@@ -31,11 +31,14 @@ That tag is the best current umbrella base for the chat/archive operator line.
 - narrow ordinary-PDF Path A support using `pypdf`
 - truthful PDF outcome reporting and route hints in `ingest` and `inspect`
 - optional `memtool pdf-compare` challenger evaluation for `pymupdf4llm`
+- routed Path B ingest through `pymupdf4llm` for complex PDFs
+- routed Path C fallback through `marker` when the heavy stack is available
+- routed Path D fallback through `unstructured` when Path C cannot be used and the deep stack is available
 
 ## What This Line Still Does Not Include
 
 - complex/scientific/multi-column PDF support as a shipped default ingest claim
-- heavyweight PDF fallback tools in default ingest
+- heavyweight PDF parsing as the ordinary default path for all PDFs
 - OCR
 - embeddings
 - semantic search
@@ -68,7 +71,7 @@ Separate experiment:
 
 - `v0.2-pdf-feasibility-round2`
 
-That original PDF experiment remains useful as the historical starting point, but the repo now ships a narrow ordinary-PDF Path A lane in the main codebase. The broader structured/fallback PDF story still remains outside the main operator line.
+That original PDF experiment remains useful as the historical starting point, but the repo now ships the ordinary Path A lane plus routed Path B/Path C escalation in the main codebase. The PDF contract is still intentionally narrow about what counts as an ordinary default claim.
 
 ## Repo Shape
 
@@ -82,14 +85,15 @@ The repo now has three distinct lanes:
   - later bounded passes built on that line
 - separate PDF lanes:
   - shipped ordinary Path A in the main repo
+  - routed Path B/Path C escalation in the main repo
   - `v0.2-pdf-feasibility-round2` as the historical experiment base
-  - separate challenger/fallback directions beyond the shipped ordinary path
+  - separate comparison and future fallback directions beyond the current shipped routing policy
 
 ## Most Sensible Next Directions
 
 - pause and treat the current operator line as a strong pre-release foundation
 - do only bounded polish passes from the operator foundation tag
-- keep deeper structured/fallback PDF work deliberate and separate from default ingest
+- keep deeper OCR and broader structured PDF work deliberate and separate from the current shipped routing policy
 
 ## Working Rule
 

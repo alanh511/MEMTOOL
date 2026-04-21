@@ -11,6 +11,9 @@ This release captures the v0.1 local-first exact-search foundation.
 - `.txt`, `.md`, `.json`, `.csv`, and ordinary `.pdf` input support
 - ordinary PDF ingest through Path A using `pypdf`
 - truthful PDF outcome reporting and route hints in `ingest` and `inspect`
+- real Path B ingest through `pymupdf4llm` for routed complex PDFs
+- real Path C fallback through `marker` for routed hard PDFs when the heavy stack is available
+- real Path D fallback through `unstructured` for routed hard PDFs when Path C cannot be used and the deep stack is available
 - separate `memtool pdf-compare` challenger lane for `pymupdf4llm`
 - fixture-backed regression coverage for text rendering and trust paths
 
@@ -33,7 +36,7 @@ If integrity mismatches are reported:
 ## Not in v0.1
 
 - complex/scientific/multi-column PDF support as a shipped default claim
-- heavyweight PDF fallback tools in default ingest
+- heavyweight PDF parsing as an ordinary default path for all PDFs
 - embeddings
 - semantic search
 - UI

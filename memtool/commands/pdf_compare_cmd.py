@@ -6,7 +6,7 @@ from typing import Annotated
 import typer
 
 from memtool.extractors.pdf_challenger import probe_pymupdf4llm
-from memtool.extractors.pdf_extractor import extract_pdf_details
+from memtool.extractors.pdf_extractor import extract_pdf_path_a_details
 
 
 def _build_preview(text: str, limit: int = 120) -> str:
@@ -46,7 +46,7 @@ def pdf_compare_command(
     if target.suffix.lower() != ".pdf":
         raise typer.BadParameter(f"Path must be a PDF file: {target}")
 
-    ordinary = extract_pdf_details(target)
+    ordinary = extract_pdf_path_a_details(target)
     challenger = probe_pymupdf4llm(target)
     recommendation = _build_recommendation(
         ordinary_chars=ordinary.rendered_chars,

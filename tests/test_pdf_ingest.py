@@ -6,6 +6,7 @@ from typer.testing import CliRunner
 
 import memtool.extractors.pdf_extractor as pdf_extractor
 from memtool.cli import app
+from memtool.extractors.pdf_challenger import StructuredPdfChallengeResult
 from memtool.extractors.pdf_extractor import extract_pdf_file
 
 
@@ -141,7 +142,9 @@ def test_ingest_search_and_inspect_work_for_ordinary_pdf(memtool_env: Path, tmp_
     assert "Render Mode:  ordinary text PDF pages" in inspect_result.stdout
     assert "PDF Outcome:  ordinary PDF extracted successfully" in inspect_result.stdout
     assert "PDF Detail:   extracted text from 2 of 2 page(s)" in inspect_result.stdout
+    assert "PDF Path:     Path A" in inspect_result.stdout
     assert "PDF Route:    stay on Path A" in inspect_result.stdout
+    assert "PDF Engine:   pypdf" in inspect_result.stdout
     assert "page 1:" in inspect_result.stdout.lower()
     assert "page 2:" in inspect_result.stdout.lower()
 
@@ -238,9 +241,14 @@ def test_scientific_pdf_is_flagged_for_path_b_review(
     inspect_result = runner.invoke(app, ["inspect", str(pdf_path)])
 
     assert ingest_result.exit_code == 0
+    assert "path=path b" in ingest_result.stdout.lower()
     assert "route=flag for path b review" in ingest_result.stdout.lower()
+    assert "pdf=complex pdf extracted through path b" in ingest_result.stdout.lower()
     assert inspect_result.exit_code == 0
+    assert "Render Mode:  structured markdown" in inspect_result.stdout
+    assert "PDF Path:     Path B" in inspect_result.stdout
     assert "PDF Route:    flag for Path B review" in inspect_result.stdout
+    assert "PDF Engine:   pymupdf4llm" in inspect_result.stdout
     assert "scientific/reference-heavy text" in inspect_result.stdout
 
 
@@ -263,8 +271,11 @@ def test_high_page_count_pdf_is_flagged_for_path_b_review(
     inspect_result = runner.invoke(app, ["inspect", str(pdf_path)])
 
     assert ingest_result.exit_code == 0
+    assert "path=path b" in ingest_result.stdout.lower()
     assert "route=flag for path b review" in ingest_result.stdout.lower()
     assert inspect_result.exit_code == 0
+    assert "Render Mode:  structured markdown" in inspect_result.stdout
+    assert "PDF Path:     Path B" in inspect_result.stdout
     assert "PDF Route:    flag for Path B review" in inspect_result.stdout
     assert "page count above ordinary range (3 pages)" in inspect_result.stdout
 
@@ -289,9 +300,208 @@ def test_giant_weak_pdf_is_flagged_for_path_c_only_if_path_b_fails(
     inspect_result = runner.invoke(app, ["inspect", str(pdf_path)])
 
     assert ingest_result.exit_code == 0
+    assert "path=path a fallback" in ingest_result.stdout.lower()
     assert "route=flag for path c only if path b fails" in ingest_result.stdout.lower()
     assert inspect_result.exit_code == 0
+    assert "PDF Path:     Path A fallback" in inspect_result.stdout
     assert "PDF Route:    flag for Path C only if Path B fails" in inspect_result.stdout
+
+
+def test_giant_weak_pdf_promotes_to_path_c_when_marker_succeeds(
+    memtool_env: Path,
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    pdf_path = source_dir / "giant-hard.pdf"
+    _build_simple_pdf(pdf_path, [[], [], [], []])
+
+    monkeypatch.setattr(pdf_extractor, "PATH_B_PAGE_COUNT_THRESHOLD", 2)
+    monkeypatch.setattr(pdf_extractor, "PATH_C_PAGE_COUNT_THRESHOLD", 4)
+    monkeypatch.setattr(
+        pdf_extractor,
+        "probe_pymupdf4llm",
+        lambda path: StructuredPdfChallengeResult(
+            text="",
+            rendered_chars=0,
+            engine="pymupdf4llm",
+            render_mode="structured markdown",
+            status="failed",
+            diagnostic_label="structured challenger failed",
+            diagnostic_detail="pymupdf4llm crashed on this PDF",
+        ),
+    )
+    monkeypatch.setattr(
+        pdf_extractor,
+        "probe_marker",
+        lambda path: StructuredPdfChallengeResult(
+            text="# Chapter 1\n\nBanana table\n\nComet appendix",
+            rendered_chars=42,
+            engine="marker",
+            render_mode="heavy structured markdown",
+            status="available",
+            diagnostic_label="heavy fallback produced text",
+            diagnostic_detail="marker returned 42 char(s) of structured text",
+        ),
+    )
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+
+    ingest_result = runner.invoke(app, ["ingest", str(source_dir)])
+    inspect_result = runner.invoke(app, ["inspect", str(pdf_path)])
+    search_result = runner.invoke(app, ["search", "banana"])
+
+    assert ingest_result.exit_code == 0
+    assert "path=path c" in ingest_result.stdout.lower()
+    assert "pdf=hard pdf extracted through path c" in ingest_result.stdout.lower()
+    assert inspect_result.exit_code == 0
+    assert "Render Mode:  heavy structured markdown" in inspect_result.stdout
+    assert "PDF Path:     Path C" in inspect_result.stdout
+    assert "PDF Engine:   marker" in inspect_result.stdout
+    assert "Path B could not be used because pymupdf4llm crashed on this pdf" in inspect_result.stdout
+    assert search_result.exit_code == 0
+    assert "giant-hard.pdf" in search_result.stdout
+
+
+def test_giant_weak_pdf_promotes_to_path_d_when_unstructured_succeeds(
+    memtool_env: Path,
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    pdf_path = source_dir / "giant-hard.pdf"
+    _build_simple_pdf(pdf_path, [[], [], [], []])
+
+    monkeypatch.setattr(pdf_extractor, "PATH_B_PAGE_COUNT_THRESHOLD", 2)
+    monkeypatch.setattr(pdf_extractor, "PATH_C_PAGE_COUNT_THRESHOLD", 4)
+    monkeypatch.setattr(
+        pdf_extractor,
+        "probe_pymupdf4llm",
+        lambda path: StructuredPdfChallengeResult(
+            text="",
+            rendered_chars=0,
+            engine="pymupdf4llm",
+            render_mode="structured markdown",
+            status="failed",
+            diagnostic_label="structured challenger failed",
+            diagnostic_detail="pymupdf4llm crashed on this PDF",
+        ),
+    )
+    monkeypatch.setattr(
+        pdf_extractor,
+        "probe_marker",
+        lambda path: StructuredPdfChallengeResult(
+            text="",
+            rendered_chars=0,
+            engine="marker",
+            render_mode="heavy structured markdown",
+            status="failed",
+            diagnostic_label="heavy fallback failed",
+            diagnostic_detail="marker dependency mismatch",
+        ),
+    )
+    monkeypatch.setattr(
+        pdf_extractor,
+        "probe_unstructured",
+        lambda path: StructuredPdfChallengeResult(
+            text="Banana notes\n\nComet appendix",
+            rendered_chars=28,
+            engine="unstructured",
+            render_mode="partitioned elements text",
+            status="available",
+            diagnostic_label="deep fallback produced text",
+            diagnostic_detail="unstructured returned 28 char(s) of text",
+        ),
+    )
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+
+    ingest_result = runner.invoke(app, ["ingest", str(source_dir)])
+    inspect_result = runner.invoke(app, ["inspect", str(pdf_path)])
+    search_result = runner.invoke(app, ["search", "banana"])
+
+    assert ingest_result.exit_code == 0
+    assert "path=path d" in ingest_result.stdout.lower()
+    assert "pdf=hard pdf extracted through path d" in ingest_result.stdout.lower()
+    assert inspect_result.exit_code == 0
+    assert "Render Mode:  partitioned elements text" in inspect_result.stdout
+    assert "PDF Path:     Path D" in inspect_result.stdout
+    assert "PDF Engine:   unstructured" in inspect_result.stdout
+    assert "Path C could not be used because marker dependency mismatch" in inspect_result.stdout
+    assert search_result.exit_code == 0
+    assert "giant-hard.pdf" in search_result.stdout
+
+
+def test_giant_weak_pdf_reports_path_d_unavailable_when_unstructured_cannot_start(
+    memtool_env: Path,
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    runner = CliRunner()
+    source_dir = tmp_path / "docs"
+    source_dir.mkdir()
+    pdf_path = source_dir / "giant-hard.pdf"
+    _build_simple_pdf(pdf_path, [[], [], [], []])
+
+    monkeypatch.setattr(pdf_extractor, "PATH_B_PAGE_COUNT_THRESHOLD", 2)
+    monkeypatch.setattr(pdf_extractor, "PATH_C_PAGE_COUNT_THRESHOLD", 4)
+    monkeypatch.setattr(
+        pdf_extractor,
+        "probe_pymupdf4llm",
+        lambda path: StructuredPdfChallengeResult(
+            text="",
+            rendered_chars=0,
+            engine="pymupdf4llm",
+            render_mode="structured markdown",
+            status="failed",
+            diagnostic_label="structured challenger failed",
+            diagnostic_detail="pymupdf4llm crashed on this PDF",
+        ),
+    )
+    monkeypatch.setattr(
+        pdf_extractor,
+        "probe_marker",
+        lambda path: StructuredPdfChallengeResult(
+            text="",
+            rendered_chars=0,
+            engine="marker",
+            render_mode="heavy structured markdown",
+            status="failed",
+            diagnostic_label="heavy fallback failed",
+            diagnostic_detail="transformers dependency mismatch",
+        ),
+    )
+    monkeypatch.setattr(
+        pdf_extractor,
+        "probe_unstructured",
+        lambda path: StructuredPdfChallengeResult(
+            text="",
+            rendered_chars=0,
+            engine="unstructured",
+            render_mode="partitioned elements text",
+            status="failed",
+            diagnostic_label="deep fallback failed",
+            diagnostic_detail="missing unstructured_inference",
+        ),
+    )
+
+    assert runner.invoke(app, ["init"]).exit_code == 0
+
+    ingest_result = runner.invoke(app, ["ingest", str(source_dir)])
+    inspect_result = runner.invoke(app, ["inspect", str(pdf_path)])
+
+    assert ingest_result.exit_code == 0
+    assert "path=path a fallback" in ingest_result.stdout.lower()
+    assert "pdf=path d unavailable; ordinary path kept" in ingest_result.stdout.lower()
+    assert inspect_result.exit_code == 0
+    assert "PDF Path:     Path A fallback" in inspect_result.stdout
+    assert "PDF Outcome:  Path D unavailable; ordinary path kept" in inspect_result.stdout
+    assert "transformers dependency mismatch" in inspect_result.stdout
+    assert "missing unstructured_inference" in inspect_result.stdout
 
 
 def test_updated_pdf_replaces_old_search_hits(memtool_env: Path, tmp_path: Path) -> None:

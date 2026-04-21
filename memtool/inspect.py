@@ -140,6 +140,9 @@ def inspect_documents(
         extraction_label = None
         extraction_detail = None
         weak_extraction = False
+        extraction_engine = None
+        path_label = None
+        path_detail = None
         route_label = None
         route_detail = None
         if format_name == "pdf":
@@ -147,6 +150,10 @@ def inspect_documents(
             extraction_label = pdf_details.diagnostic_label
             extraction_detail = pdf_details.diagnostic_detail
             weak_extraction = pdf_details.weak_extraction
+            extraction_engine = pdf_details.engine
+            path_label = pdf_details.path_label
+            path_detail = pdf_details.path_detail
+            render_mode = pdf_details.render_mode
             route_label = pdf_details.route_label
             route_detail = pdf_details.route_detail
         inspections.append(
@@ -175,6 +182,9 @@ def inspect_documents(
                 extraction_label=extraction_label,
                 extraction_detail=extraction_detail,
                 weak_extraction=weak_extraction,
+                extraction_engine=extraction_engine,
+                path_label=path_label,
+                path_detail=path_detail,
                 route_label=route_label,
                 route_detail=route_detail,
                 chunk_previews=previews,
